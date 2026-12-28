@@ -4,13 +4,13 @@
 | --- | --- |
 | 项目 | 魔识 —— 基于 JavaEE 8 的在线答题、排行榜与积分任务平台 |
 | 作者 | 王文冉（学号 24110741089，24 软工 2 班） |
-| 仓库 | https://github.com/yelin-05/javaee-cd-2026-24110741089-wangwenran |
+| 仓库 | https://github.com/yelin-05/javaee-cd-2026-24110741089-wangwenran-kcsj |
 | 记录日期 | 2026-11 至 2026-12-28 |
 | 所用工具 | VS Code 内的 AI 编程助手（Cline；模型以各次会话实际配置为准） |
 
 > 本日志按课程对 AI 使用的要求如实记录：**时间、分级、目的、提示要点、产出摘要、采纳与修改情况**。
 > 分级说明：**L1 自由使用**（样板、脚本、文档框架等低风险辅助）；**L2 须声明**（涉及业务规则、安全、架构、部署的代码或结论，必须人工审查、修改并在报告中声明）；**L3 禁止**（不得让 AI 代替本人决定课程技术基线、不得把未验证的 AI 输出写成已验证结论）。
-> 说明：仓库里 `reports/` 的八份实验报告记录了各阶段的过程摘要；本文件将其汇总为可逐条核对的 AI 协作日志。文中所有“已验证”均能在 `docs/`、`javaee/src/test/` 或 `reports/` 中找到对应证据。
+> 说明：仓库里 `reports/` 的八份实验报告记录了各阶段的过程摘要；本文件将其汇总为可逐条核对的 AI 协作日志。文中所有“已验证”均能在 `docs/`、`src/test/` 或 `reports/` 中找到对应证据。
 
 ## 1. 早期工程骨架与技术基线纠偏（L2 须声明）
 
@@ -19,7 +19,7 @@
 - 目的：快速生成项目骨架，确认分层与数据库结构
 - 提示要点：生成一个可运行的 Web 工程骨架（最初产物为 Spring Boot 3 纵向切片），并给出实体、DAO、Service、Servlet 的包结构草案
 - 产出摘要：生成了 Spring Boot 3 骨架与最小纵向切片（提交 `a5ff77a`）
-- 采纳与修改情况：**未采纳骨架技术栈**。人工对照课程要求（JavaEE 8、`javax.servlet.*`、Tomcat 9、JDK 11、Maven WAR、原生 JDBC）废弃 Spring Boot 骨架，重建 `javaee/` 主工程，仅保留 Servlet → Service → DAO 的分层思路，后续提交中不再包含 Spring Boot、JPA 或可执行 Jar。验证：`javaee/pom.xml` 为 WAR 打包，依赖 `javax.servlet-api:4.0.1`，源码无 `jakarta.*`。
+- 采纳与修改情况：**未采纳骨架技术栈**。人工对照课程要求（JavaEE 8、`javax.servlet.*`、Tomcat 9、JDK 11、Maven WAR、原生 JDBC）废弃 Spring Boot 骨架，重建课程主工程（当时的 `javaee/`，现已提升为仓库根），仅保留 Servlet → Service → DAO 的分层思路，后续提交中不再包含 Spring Boot、JPA 或可执行 Jar。验证：`pom.xml` 为 WAR 打包，依赖 `javax.servlet-api:4.0.1`，源码无 `jakarta.*`。
 
 ## 2. 数据库访问与过滤器初稿（L2 须声明）
 
@@ -121,7 +121,18 @@
 - 产出摘要：`需求文档.md`（12 节，含 FR-01 ~ FR-19、R1 ~ R6、6 张表、15 条路由、8 项测试与验收证据、9 项未验证/风险）；`AI_LOG.md`（本文件）；仓库名与 `origin` 地址更新
 - 采纳与修改情况：AI 只负责对照仓库事实起草与整理；仓库更名通过 GitHub API 完成，地址用 `git remote set-url origin https://github.com/yelin-05/javaee-cd-2026-24110741089-wangwenran.git` 更正，`git remote -v` 复核一致。文档中的功能、字段、路由、测试数量均以代码为准，未新增任何未实现的功能描述；未验证项集中写在《需求文档.md》第 11 节。
 
-## 13. 未采纳的建议及原因（汇总）
+## 13. 迁移到课程设计仓库（L1 自由使用 + L2 须声明）
+
+- 时间：2026-12-28
+- 工具：Cline（VS Code 内的 AI 编程助手）
+- 分级：L1 自由使用（目录迁移、路径改写、文档整理）+ L2 须声明（仓库结构、构建与部署配置的改动）
+- 目的：按课程设计要求新建仓库 `javaee-cd-2026-24110741089-wangwenran-kcsj`，把实验四选题仓库（原 `javaee-cd-2026-24110741089-wangwenran`）的内容迁移进去，补齐 `docs/需求`、`docs/设计`、`docs/测试`、`db/`、`src/`
+- 提示要点：旧仓库保持不动；新仓库保留全部提交历史；仓库目录对齐课程设计要求（`README.md`、`docs/需求`、`docs/设计`、`docs/测试`、`db/`、`src/`、`AI_LOG.md`、`.gitignore`）；迁移后必须重新跑测试证明构建没被破坏
+- 产出摘要：新仓库 `yelin-05/javaee-cd-2026-24110741089-wangwenran-kcsj`（推送全部历史）；`git mv` 把 `javaee/pom.xml` → `pom.xml`、`javaee/src` → `src`、`javaee/src/main/resources/db` → `db`、`需求文档.md` → `docs/需求/需求规格说明书.md`、`javaee/DEPLOY.md` → `docs/设计/部署说明.md`；新增 `docs/设计/架构设计说明书.md`、`数据库设计说明书.md`、`接口清单.md` 与 `docs/测试/测试用例集.md`、`测试报告.md`、`缺陷登记与回归记录.md`
+- 采纳与修改情况：AI 生成迁移命令与文档草稿，本人逐项复核：① 新建仓库、加 `kcsj` 远端并推送 master；旧仓库 `origin` 未改动；② 因为 GitHub 仓库名只接受 ASCII，中文姓名被替换成 `--`，经本人确认后改名为 `-kcsj` 后缀；③ `pom.xml` 增加 `<resource><directory>db</directory><targetPath>db</targetPath></resource>`，否则 `DatabaseSeeder` 在 classpath 找不到 `db/*.json`（首次构建实测发现 `target/classes/db/` 缺失，加 `targetPath` 后 14 个脚本进入 `WEB-INF/classes/db/`）；④ 同步改写 `Dockerfile`、`docker-compose.yml`、`.github/workflows/ci.yml`、`.vscode/tasks.json` 中的旧路径；⑤ 文档中的功能、路由、测试数量一律以代码与 `docs/screenshots/` 证据为准，未新增未实现的功能描述；⑥ README 按新布局重写（抽题编号留待按任务书填写），其中运行参数一律对照源码核对（`MOSHI_DB_URL/USER/PASSWORD/SEED`、`MOSHI_LLM_*`、JVM 属性 `moshi.upload.dir`），删除了 AI 草稿里臆造的 `MOSHI_SEED_DEMO`、`MOSHI_UPLOAD_DIR` 等不存在的变量；⑦ 顺带修正 `双向部署文件(王文冉)/` 快照目录内的过期路径（`javaee/src/main/resources/db/` → 包内根目录），并在该目录 `DEPLOY.md` 顶部加「快照说明」，说明其为 2026-12-08 交付给搭档的独立部署包、命令以包根为基准
+- 验证：迁移后 `.\mvnw.cmd clean package` 输出 `Tests run: 8, Failures: 0, Errors: 0, Skipped: 0`、`BUILD SUCCESS`（2026-12-28，本机 JDK 21 编译，`maven.compiler.release=11`）；`target/moshi.war` 内 `WEB-INF/classes/db/` 含 14 个脚本文件
+
+## 14. 未采纳的建议及原因（汇总）
 
 - 升级 Tomcat 10+ / 使用 `jakarta.servlet.*`：课程基线固定为 JavaEE 8（`javax.servlet`、Tomcat 9、JDK 11），禁止 Jakarta。
 - 改用 Spring Boot、Spring MVC、JPA：课程要求 Servlet + JSP + JSTL + 原生 JDBC 分层，框架会掩盖分层、事务与过滤器的练习目的。
@@ -131,19 +142,19 @@
 - 用“先查询再插入”的普通流程实现任务奖励：并发下会重复加分，改为事务 + 行锁 + 唯一键兜底。
 - 用前端 JS 计时并提交分数：客户端可伪造，改为服务端记录每题开始时间与判分。
 
-## 14. AI 使用边界声明
+## 15. AI 使用边界声明
 
 - AI 参与范围：工程骨架建议、代码走查与重构方案、单元测试与验收脚本思路、部署材料与文档起草、报错排查。
 - 本人负责：技术选型与取舍、业务规则确认（判分/限时/任务幂等/上传校验）、数据库与接口设计、所有代码的阅读与修改、测试执行与结果核对、真实部署与截图取证。
 - 所有实质性协作均在本文件与八份实验报告中声明；AI 给出的“未验证”内容没有写成“已验证”，未隐瞒任何实质性协作。
 
-## 15. 快速复核方式
+## 16. 快速复核方式
 
 | 复核项 | 命令 / 位置 | 期望 |
 | --- | --- | --- |
-| 单元测试 | `.\mvnw.cmd -f javaee/pom.xml test` | Tests run: 8, Failures: 0, Errors: 0 |
-| 打包 | `.\mvnw.cmd -f javaee/pom.xml clean package` | 生成 `javaee/target/moshi.war` |
-| 仓库地址 | `git remote -v` | `origin` 指向 `javaee-cd-2026-24110741089-wangwenran` |
+| 单元测试 | `.\mvnw.cmd test` | Tests run: 8, Failures: 0, Errors: 0 |
+| 打包 | `.\mvnw.cmd clean package` | 生成 `target/moshi.war` |
+| 仓库地址 | `git remote -v` | `kcsj` 指向课程设计仓库 `javaee-cd-2026-24110741089-wangwenran-kcsj`（`origin` 为原选题仓库） |
 | 密钥未入库 | 检索 `MOSHI_DB_PASSWORD`、`MOSHI_LLM_API_KEY` 的赋值来源 | 只来自环境变量 / JVM 系统属性，源码无默认口令 |
 | 文档与实现一致 | 对照 `需求文档.md` 第 5、8 节与 `src/main/java/.../web/servlet`、`WEB-INF/views` | 路由、方法、权限一致 |
 | 截图证据 | `docs/screenshots/`、`docs/runtime-jdk11-build.txt` | 文件存在且内容与报告结论一致 |

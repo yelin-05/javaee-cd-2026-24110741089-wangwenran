@@ -1,6 +1,8 @@
 # 魔识 JavaEE 8 部署说明
 
-课程主项目是 `javaee/`：Servlet + JSP/JSTL + Service + 原生 JDBC，打包为 `moshi.war`，部署到外置 Tomcat 9。仓库不保留其他 Web 框架工程。
+> **快照说明**：本目录是 2026-12-08 交付给搭档的独立部署包（含已构建的 `moshi.war`、`schema-mysql.sql`、`data-demo-mysql.sql`、`Dockerfile`、`docker-compose.yml`、`deploy/` 脚本），下文命令均以**本包根目录**为基准，无需重新构建。课程设计仓库现已改为 Maven 标准布局（`pom.xml`、`src/`、`db/` 在仓库根），最新部署说明见仓库 `docs/设计/部署说明.md`。
+
+课程主工程基于 JavaEE 8：Servlet + JSP/JSTL + Service + 原生 JDBC，打包为 `moshi.war`，部署到外置 Tomcat 9。仓库不保留其他 Web 框架工程。
 
 ## 1. 环境要求
 
@@ -14,7 +16,7 @@
 先创建数据库和表。脚本可重复执行，不会清空已有数据：
 
 ```bash
-mysql --default-character-set=utf8mb4 -u root -p < javaee/src/main/resources/db/schema-mysql.sql
+mysql --default-character-set=utf8mb4 -u root -p < schema-mysql.sql
 ```
 
 正式部署时创建最小权限账号，不要把 root 密码写入代码：
@@ -28,7 +30,7 @@ FLUSH PRIVILEGES;
 仅在本机教学演示时，可额外导入固定演示账号：
 
 ```bash
-mysql --default-character-set=utf8mb4 -u root -p moshi < javaee/src/main/resources/db/data-demo-mysql.sql
+mysql --default-character-set=utf8mb4 -u root -p moshi < data-demo-mysql.sql
 ```
 
 `data-demo-mysql.sql` 含公开演示密码，禁止用于公网。正式部署不导入该文件，注册玩家后通过数据库手动初始化管理员，并立即修改密码。
@@ -45,10 +47,12 @@ $env:MOSHI_DB_USER = "moshi_app"
 $env:MOSHI_DB_PASSWORD = "请替换为强密码"
 $env:MOSHI_LLM_MODE = "mock"
 
-.\mvnw.cmd -f javaee/pom.xml clean test package
+# 本包已含构建好的 moshi.war，无需重新构建；
+# 如需从源码重新构建，在仓库根目录执行：
+# .\mvnw.cmd clean package
 ```
 
-测试使用 H2 内存库，不需要 MySQL。构建产物为 `javaee/target/moshi.war`。
+测试使用 H2 内存库，不需要 MySQL。本包内的部署产物为 `moshi.war`（仓库侧构建产物为 `target/moshi.war`）。
 
 数据库用户名和密码没有代码默认值，缺失时应用会明确提示配置错误。生产环境建议为 JDBC 连接启用 TLS，并按部署环境设置 `useSSL=true` 与可信证书。
 
@@ -56,7 +60,7 @@ $env:MOSHI_LLM_MODE = "mock"
 
 1. 停止 Tomcat。
 2. 备份 `webapps/moshi.war` 和 `webapps/moshi/`（如果存在）。
-3. 复制 `javaee/target/moshi.war` 到 `Tomcat 9/webapps/`。WAR 文件名决定上下文路径，因此必须保留 `moshi.war`。
+3. 复制 `moshi.war` 到 `Tomcat 9/webapps/`。WAR 文件名决定上下文路径，因此必须保留 `moshi.war`。
 4. 在同一进程环境中设置第 3 节的 `MOSHI_DB_*` 变量；修改系统环境变量后需要重启 Tomcat。
 5. 启动 Tomcat，确认 `java -version` 与 `version.bat` 输出的 JVM 均为 11.x，再访问 `http://localhost:8080/moshi/home`。
 6. 访问 `http://localhost:8080/moshi/hello` 验证课程基础 Servlet，访问 `/moshi/health` 检查数据库；健康接口返回 200 且 `status`、`db` 均为 `UP`。
@@ -80,9 +84,9 @@ API Key 只从环境变量或 JVM 系统属性读取，不写入仓库。生成�
 ## 6. Docker Compose（可选）
 
 ```bash
-cp javaee/.env.example javaee/.env
-# 修改 javaee/.env 中的数据库密码
-docker compose -f javaee/docker-compose.yml up --build
+cp .env.example .env
+# 修改 .env 中的数据库密码
+docker compose -f docker-compose.yml up --build
 ```
 
 访问 `http://localhost:18080/home`。`.env` 中还可设置 `MOSHI_HTTP_PORT`（默认 `18080`）和 `MOSHI_CONTEXT_PATH`（默认 `ROOT`）；上下文路径只允许字母、数字、下划线和连字符。Compose 默认导入本机演示账号，仅适合课程演示；公网部署应移除 `data-demo-mysql.sql` 挂载并使用强密码。
@@ -90,16 +94,16 @@ docker compose -f javaee/docker-compose.yml up --build
 部署后执行健康验证，脚本只有在 HTTP 200 且响应中 `status=UP`、`db=UP` 时才返回成功：
 
 ```bash
-bash javaee/deploy/verify.sh http://127.0.0.1:18080/
+bash deploy/verify.sh http://127.0.0.1:18080/
 # Windows PowerShell
-powershell -File javaee/deploy/verify.ps1 -BaseUrl http://127.0.0.1:18080/
+powershell -File deploy/verify.ps1 -BaseUrl http://127.0.0.1:18080/
 ```
 
 当前本机未安装 Docker，以上命令和镜像文件属于已准备的交付材料，尚未取得 Compose 实跑证据。
 
 ## 7. 验证清单
 
-- `mvnw -f javaee/pom.xml test` 全部通过。
+- 仓库侧 `.\mvnw.cmd test` 8 个测试全部通过（本包为已构建产物，直接部署即可）。
 - 首页显示数据库连接正常。
 - `/hello` 返回 UTF-8 问候与服务器时间；`/health` 返回 200 和 `status=UP`、`db=UP`。
 - 注册、登录、退出可用；登录后 Session ID 更新。
