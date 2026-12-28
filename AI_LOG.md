@@ -147,5 +147,3 @@
 | 密钥未入库 | 检索 `MOSHI_DB_PASSWORD`、`MOSHI_LLM_API_KEY` 的赋值来源 | 只来自环境变量 / JVM 系统属性，源码无默认口令 |
 | 文档与实现一致 | 对照 `需求文档.md` 第 5、8 节与 `src/main/java/.../web/servlet`、`WEB-INF/views` | 路由、方法、权限一致 |
 | 截图证据 | `docs/screenshots/`、`docs/runtime-jdk11-build.txt` | 文件存在且内容与报告结论一致 |
-
-
