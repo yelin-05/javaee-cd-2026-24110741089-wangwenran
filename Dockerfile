@@ -3,6 +3,7 @@ WORKDIR /build
 COPY pom.xml .
 RUN mvn -q dependency:go-offline
 COPY src ./src
+COPY db ./db
 RUN mvn -q clean package
 
 FROM tomcat:9.0-jdk11-temurin

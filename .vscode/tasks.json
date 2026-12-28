@@ -8,7 +8,7 @@
       "label": "mvn: 编译 JavaEE",
       "type": "shell",
       "command": "${workspaceFolder}\\mvnw.cmd",
-      "args": ["-B", "-ntp", "-f", "javaee/pom.xml", "compile"],
+      "args": ["-B", "-ntp", "compile"],
       "problemMatcher": ["$javac"],
       "group": "build"
     },
@@ -16,7 +16,7 @@
       "label": "mvn: 打包 WAR",
       "type": "shell",
       "command": "${workspaceFolder}\\mvnw.cmd",
-      "args": ["-B", "-ntp", "-f", "javaee/pom.xml", "package"],
+      "args": ["-B", "-ntp", "package"],
       "problemMatcher": ["$javac"],
       "group": "build"
     },
@@ -24,7 +24,7 @@
       "label": "mvn: 跑 JavaEE 测试",
       "type": "shell",
       "command": "${workspaceFolder}\\mvnw.cmd",
-      "args": ["-B", "-ntp", "-f", "javaee/pom.xml", "test"],
+      "args": ["-B", "-ntp", "test"],
       "problemMatcher": ["$javac"],
       "group": { "kind": "test", "isDefault": true }
     }

@@ -77,6 +77,15 @@
     <build>
         <!-- 产物固定叫 moshi.war，部署后上下文路径 /moshi -->
         <finalName>moshi</finalName>
+        <!-- 建库脚本与种子数据统一放在仓库根 db/，同时打到 classpath 的 db/ 下供启动初始化使用 -->
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+            </resource>
+            <resource>
+                <directory>db</directory>
+            </resource>
+        </resources>
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>

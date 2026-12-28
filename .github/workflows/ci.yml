@@ -19,18 +19,18 @@ jobs:
           java-version: '11'
           distribution: temurin
           cache: maven
-          cache-dependency-path: javaee/pom.xml
+          cache-dependency-path: pom.xml
 
       - name: Make wrapper executable
         run: chmod +x ./mvnw
 
       - name: Test and build JavaEE WAR
-        run: ./mvnw -B -ntp -f javaee/pom.xml test package
+        run: ./mvnw -B -ntp test package
 
       - name: Upload WAR
         if: github.event_name == 'push'
         uses: actions/upload-artifact@v4
         with:
           name: moshi-war
-          path: javaee/target/*.war
+          path: target/*.war
           retention-days: 7
