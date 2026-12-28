@@ -59,6 +59,10 @@ desktop.ini
 /storage/
 /generated/
 
+# ===== Python 缓存（本地辅助脚本，不是项目代码）=====
+__pycache__/
+*.pyc
+
 # ===== 外部安装包（VS Code 扩展离线包等，别让 Desktop 顺手提交 13MB 二进制）=====
 *.vsix
 *.zip
