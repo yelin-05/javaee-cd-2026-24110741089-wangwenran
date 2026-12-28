@@ -1,0 +1,151 @@
+# AI_LOG.md —— AI 协作记录
+
+| 项目 | 内容 |
+| --- | --- |
+| 项目 | 魔识 —— 基于 JavaEE 8 的在线答题、排行榜与积分任务平台 |
+| 作者 | 王文冉（学号 24110741089，24 软工 2 班） |
+| 仓库 | https://github.com/yelin-05/javaee-cd-2026-24110741089-wangwenran |
+| 记录日期 | 2026-11 至 2026-12-28 |
+| 所用工具 | VS Code 内的 AI 编程助手（Cline；模型以各次会话实际配置为准） |
+
+> 本日志按课程对 AI 使用的要求如实记录：**时间、分级、目的、提示要点、产出摘要、采纳与修改情况**。
+> 分级说明：**L1 自由使用**（样板、脚本、文档框架等低风险辅助）；**L2 须声明**（涉及业务规则、安全、架构、部署的代码或结论，必须人工审查、修改并在报告中声明）；**L3 禁止**（不得让 AI 代替本人决定课程技术基线、不得把未验证的 AI 输出写成已验证结论）。
+> 说明：仓库里 `reports/` 的八份实验报告记录了各阶段的过程摘要；本文件将其汇总为可逐条核对的 AI 协作日志。文中所有“已验证”均能在 `docs/`、`javaee/src/test/` 或 `reports/` 中找到对应证据。
+
+## 1. 早期工程骨架与技术基线纠偏（L2 须声明）
+
+- 时间：2026-10-22（后续在 2026-11 完成纠偏）
+- 分级：L2 须声明
+- 目的：快速生成项目骨架，确认分层与数据库结构
+- 提示要点：生成一个可运行的 Web 工程骨架（最初产物为 Spring Boot 3 纵向切片），并给出实体、DAO、Service、Servlet 的包结构草案
+- 产出摘要：生成了 Spring Boot 3 骨架与最小纵向切片（提交 `a5ff77a`）
+- 采纳与修改情况：**未采纳骨架技术栈**。人工对照课程要求（JavaEE 8、`javax.servlet.*`、Tomcat 9、JDK 11、Maven WAR、原生 JDBC）废弃 Spring Boot 骨架，重建 `javaee/` 主工程，仅保留 Servlet → Service → DAO 的分层思路，后续提交中不再包含 Spring Boot、JPA 或可执行 Jar。验证：`javaee/pom.xml` 为 WAR 打包，依赖 `javax.servlet-api:4.0.1`，源码无 `jakarta.*`。
+
+## 2. 数据库访问与过滤器初稿（L2 须声明）
+
+- 时间：2026-11-02 ~ 2026-11-24
+- 分级：L2 须声明
+- 目的：补齐 JDBC 数据访问与请求过滤，消除初稿中的安全风险
+- 提示要点：按 JavaEE 8 约束补 `DBUtil`、DAO 与过滤器骨架；所有 SQL 参数化；数据库口令不写死；异常不能向页面泄露
+- 产出摘要：生成 `DBUtil`、`UserDao` / `QuestionDao` / `ScoreDao` 等 DAO 与过滤器初稿
+- 采纳与修改情况：采纳分层与 try-with-resources 结构；人工修改：① 删除源码中的默认口令与 root 默认账号，改为只读环境变量 `MOSHI_DB_USER` / `MOSHI_DB_PASSWORD`；② 所有 SQL 改为 `PreparedStatement` 占位符，动态条件只拼接固定片段；③ 异常统一走 404/500 错误页，不返回堆栈；④ 编码、安全响应头、会话校验、CSRF、认证、授权过滤器按 `web.xml` 顺序编排。验证：MySQL 连接成功、首页 HTTP 200、H2 8 项测试通过（2026-11-24，`docs/runtime-jdk11-build.txt`）。
+
+## 3. 登录会话与权限检查修复（L2 须声明）
+
+- 时间：2026-11-24
+- 分级：L2 须声明
+- 目的：修复会话固定、账号状态失效与开放重定向风险
+- 提示要点：审查登录、退出与后台权限代码；登录成功写 Session；管理员角色校验；登录后回跳地址校验
+- 产出摘要：给出登录写 Session、`AuthFilter` / `AdminFilter` 校验的修改方案
+- 采纳与修改情况：人工补充并落地：① 登录成功后 `invalidate` 旧 Session、新建 Session、重新写入用户身份并轮换 CSRF Token；② `SessionValidationFilter` 每次请求按 `userId` 重查数据库：用户不存在或被禁用立即清除会话身份与未完成答题状态，角色变化时把最新角色写回会话；③ 管理员角色每次重新查库判断；④ 回跳地址仅允许本地相对路径（`Redirects.localPath`）。验证：真实运行登录前后 `JSESSIONID` 不同（`docs/screenshots/session-rotation.txt`）；错误口令与禁用账号被拒绝（`16-login-rejected.png`）；`RedirectsTest.acceptsOnlyLocalPaths` 通过。
+
+## 4. 素材列表与图片上传（L2 须声明）
+
+- 时间：2026-11-24
+- 分级：L2 须声明
+- 目的：实现素材列表与图片上传，并修复真实运行中发现的图片 404 与“假成功”提示
+- 提示要点：用 `Part` 上传、UUID 重命名、列表按分类查询；校验扩展名、大小与图片内容；下载不得越界读取
+- 产出摘要：生成 `AssetsServlet`、`AssetService`、`AssetDao`、`assets.jsp` 初稿与 `/uploads/*` 读取逻辑
+- 采纳与修改情况：采纳上传与列表主流程；人工增加：① 真实图片解码（`ImageIO` / WebP 文件头）与扩展名一致性校验；② 宽高 ≤ 4096、总像素 ≤ 16,000,000、单文件 ≤ 10MB；③ UUID 落盘、`ATOMIC_MOVE`、失败清理临时文件与目标文件；④ 修正 `pathInfo` 判断与规范化路径包含校验，解决上传后图片 404；⑤ 页面只在 `ok=1` 时提示成功，修复“未上传也显示成功”。验证：960×540 PNG 上传后入库且页面实际显示（`docs/screenshots/11-asset-uploaded.png`）。
+
+## 5. Mock / 真实大模型生成题目（L2 须声明）
+
+- 时间：2026-11-24
+- 分级：L2 须声明
+- 目的：实现大模型出题页面与调用链，同时控制密钥、超时与响应结构风险
+- 提示要点：生成结构化 JSON 题目的调用链（OpenAI 兼容 `/chat/completions`）；默认 Mock 通道可演示；API Key 只读环境变量
+- 产出摘要：生成 `LlmService`、`LlmServlet`、`llm.jsp` 初稿，包含 Mock 与真实通道分支
+- 采纳与修改情况：采纳双通道与 JSON 契约；人工补充：① 限定四个选项、`answerIndex` 必须在 0–3、题干/选项/解析非空；② 只读环境变量 `MOSHI_LLM_API_KEY`，未配置时给出明确提示；③ 增加连接与请求超时、非 2xx 拒绝、Markdown 代码块剥离与结构校验；④ 要求登录、校验 CSRF、同一 Session 2 秒限流；⑤ 异常只返回通用提示，不泄露密钥或上游明细。验证：Mock 通道真实生成并展示（`docs/screenshots/12-llm-mock.png`）；`LlmServiceTest.mockReturnsACompleteQuestionContract` 通过；真实 API 未配置密钥，未宣称已验证。
+
+## 6. 课程基础 Servlet `/hello`（L2 须声明）
+
+- 时间：2026-11-24
+- 分级：L2 须声明
+- 目的：补齐课程实验要求的 Servlet 生命周期示例
+- 提示要点：新增 `/hello` 映射，记录 `init/service/destroy`，读取可选 `name` 参数并显示服务器时间
+- 产出摘要：`HelloServlet` 与 `hello.jsp` 初稿
+- 采纳与修改情况：采纳并人工调整：使用 `c:out` 输出 `name` 防止反射型 XSS；`loadOnStartup=1`；请求与响应统一 UTF-8。验证：`GET /moshi/hello?name=张三` 显示中文参数与服务器时间（`docs/screenshots/17-hello.png`）。
+
+## 7. 答题核心规则与分档计分（L2 须声明）
+
+- 时间：2026-11-24（提交 `718141e`）
+- 分级：L2 须声明
+- 目的：保证答题由服务端判分、单题限时、不能越界作答或重复结算
+- 提示要点：题目下发不含答案；记录每题开始时间；校验答案下标；同一会话只结算一次；三档难度决定题量与限时
+- 产出摘要：`QuizRound`、`QuizMode`、`QuizService` 与答题 JSP 初稿
+- 采纳与修改情况：采纳服务端判分主流程；人工补充：① 每题 `questionStartedAt` 与 `expire` 自动跳过超时题；② 答案下标范围校验 `-1 ≤ pick < 选项数`，越界抛异常拒绝；③ `QuizService` 对 Session 加 `synchronized`，结算后移除 `quizRound`，只写一条 `t_score`；④ 计分改为难度基础分（10/20/30）+ 速度奖励（上限 50）；⑤ 游客可体验但不写成绩。验证：`QuizRoundTest` 三项测试通过；真实浏览器完成答题与结算（`04-quiz-question.png`、`05-quiz-result.png`）。
+
+## 8. 任务奖励幂等与事务（L2 须声明）
+
+- 时间：2026-11-24
+- 分级：L2 须声明
+- 目的：让任务进度按真实成绩统计，并保证奖励只能领取一次
+- 提示要点：按用户成绩局数计算任务进度；领取奖励时校验目标；重复请求不能重复加分
+- 产出摘要：初稿为“先查是否已领取、再插入”的普通流程
+- 采纳与修改情况：**人工推翻初稿实现**：改为 `TaskClaimDao.claim` 单连接事务，`SELECT ... FROM t_task WHERE id = ? FOR UPDATE` 锁行，事务内统计成绩局数，达到目标才插入 `t_user_task`，并依赖唯一键 `uk_user_task (user_id, task_id)` 兜底；重复领取返回 `ALREADY_CLAIMED` 并回滚；未达目标回滚。验证：`TaskClaimDaoTest.rewardCanOnlyBeClaimedOnce` 通过；页面“可领取/已领取”状态见 `06-tasks.png`、`07-task-claimed.png`。
+
+## 9. 部署材料、健康检查与安全加固（L2 须声明）
+
+- 时间：2026-11-24 ~ 2026-12-03
+- 分级：L2 须声明
+- 目的：脱离 IDE 部署、可自动验证、明确环境变量与安全边界
+- 提示要点：补充 `DEPLOY.md`、`.env.example`、`Dockerfile`、`docker-compose.yml`、`verify.sh/ps1`、`/health`；不要泄露数据库信息
+- 产出摘要：部署文档初稿、多阶段 Dockerfile（构建 JDK 11、运行 Tomcat 9）、Compose（MySQL 8 健康检查与数据卷）、健康检查与验证脚本初稿
+- 采纳与修改情况：采纳材料结构；人工修改：① 拒绝 `/health` 直接返回异常明细，只返回固定 `status`/`db` 字段与 200/503；② 数据库口令与 API Key 全部改为环境变量模板；③ 部署说明固定构建与运行均为 JDK 11，明确使用 Tomcat 9，不能用 Tomcat 10+；④ 增加 `run-tomcat.sh` 限制上下文路径字符。验证：JDK 11.0.33 下 Maven 测试与 WAR 构建 `BUILD SUCCESS`；独立 Tomcat 9.0.121 + MySQL 访问 `/moshi/home`、`/moshi/hello`、`/moshi/health` 均 200，`status=UP`、`db=UP`，`verify.sh` 通过（`docs/runtime-jdk11-build.txt`、`docs/screenshots/jdk11-health.txt`、`docs/screenshots/jdk11-tomcat-version.txt`）。Docker 与公网部署**未执行**，已在报告中注明。
+
+## 10. 实验报告与截图证据整理（L2 须声明）
+
+- 时间：2026-12-03
+- 分级：L2 须声明
+- 目的：把八份实验报告与 17 张真实运行截图整理成可核对的证据链
+- 提示要点：报告章节按课程格式统一；结论必须对应仓库中的代码、测试与截图；不允许写未验证的结论
+- 产出摘要：实验一至实验八 DOCX/PDF 初稿、截图说明与 README 预览
+- 采纳与修改情况：采纳章节结构；人工逐份核对：删除与实现不符的功能描述，补充“未运行 Docker”“真实大模型未验证”“断库 503 未实测”等边界说明；截图与报告结论一一对应。验证：`reports/` 八份报告、`docs/screenshots/` 17 张截图、`README.md` 预览链接一致。
+
+## 11. 双向部署：本机部署搭档的成绩管理系统（L2 须声明）
+
+- 时间：2026-12-08
+- 分级：L2 须声明
+- 目的：完成“我部署搭档项目”方向的部署、排错与用例验证
+- 提示要点：按搭档的部署说明在 Tomcat 9 上部署其成绩管理系统 WAR；排查启动失败、数据库连接与越权访问
+- 产出摘要：给出故障原因与修复建议（`db.properties` 缺失、越权校验失效、默认账号提示）
+- 采纳与修改情况：采纳排错思路，但由本人手动改代码与验证：① 补齐 `db.properties` 并对应数据库账号；② 在 `ScoreServlet` 的写入处显式 `requireRole("教师")`，修复普通学生可写入的越权；③ 保留 `data.sql` 演示账号提示。验证：搭档系统在本机独立 Tomcat 9 + MySQL 正常启动，用例通过；证据见实验七/八报告第十节与 `reports/双向部署交付说明-搭档成绩管理系统部署证据（王文冉）.docx`。反向（搭档部署我的项目）待搭档反馈，本文件不宣称已完成。
+
+## 12. 提交规范整改：仓库更名、需求文档与 AI 日志（L1/L2 须声明）
+
+- 时间：2026-12-28
+- 工具：Cline（VS Code 内的 AI 编程助手）
+- 分级：L1 自由使用（文档框架、整理）+ L2 须声明（仓库命名与事实核对）
+- 目的：按课程提交规范把仓库名改为 `javaee-cd-2026-24110741089-wangwenran`，补齐仓库根目录的《需求文档.md》与《AI_LOG.md》
+- 提示要点：先核对仓库现有代码、测试、截图与报告，再按“需求—规则—数据—接口—部署—验收—未验证边界”的结构编写需求文档；AI 日志必须如实区分“AI 生成”和“人工修改与验证”
+- 产出摘要：`需求文档.md`（12 节，含 FR-01 ~ FR-19、R1 ~ R6、6 张表、15 条路由、8 项测试与验收证据、9 项未验证/风险）；`AI_LOG.md`（本文件）；仓库名与 `origin` 地址更新
+- 采纳与修改情况：AI 只负责对照仓库事实起草与整理；仓库更名通过 GitHub API 完成，地址用 `git remote set-url origin https://github.com/yelin-05/javaee-cd-2026-24110741089-wangwenran.git` 更正，`git remote -v` 复核一致。文档中的功能、字段、路由、测试数量均以代码为准，未新增任何未实现的功能描述；未验证项集中写在《需求文档.md》第 11 节。
+
+## 13. 未采纳的建议及原因（汇总）
+
+- 升级 Tomcat 10+ / 使用 `jakarta.servlet.*`：课程基线固定为 JavaEE 8（`javax.servlet`、Tomcat 9、JDK 11），禁止 Jakarta。
+- 改用 Spring Boot、Spring MVC、JPA：课程要求 Servlet + JSP + JSTL + 原生 JDBC 分层，框架会掩盖分层、事务与过滤器的练习目的。
+- 把 `/health` 做成返回异常详情的“诊断接口”：会泄露数据库地址与堆栈，改为固定字段 + 200/503。
+- 在 JSP 中写 Java scriptlet 或直接输出参数：存在 XSS 风险，改为 JSTL `c:out` + 统一转义。
+- 在源码或 `docker-compose.yml` 中写死数据库口令：违反“敏感配置不入库”，改为环境变量模板 + `.env` 忽略。
+- 用“先查询再插入”的普通流程实现任务奖励：并发下会重复加分，改为事务 + 行锁 + 唯一键兜底。
+- 用前端 JS 计时并提交分数：客户端可伪造，改为服务端记录每题开始时间与判分。
+
+## 14. AI 使用边界声明
+
+- AI 参与范围：工程骨架建议、代码走查与重构方案、单元测试与验收脚本思路、部署材料与文档起草、报错排查。
+- 本人负责：技术选型与取舍、业务规则确认（判分/限时/任务幂等/上传校验）、数据库与接口设计、所有代码的阅读与修改、测试执行与结果核对、真实部署与截图取证。
+- 所有实质性协作均在本文件与八份实验报告中声明；AI 给出的“未验证”内容没有写成“已验证”，未隐瞒任何实质性协作。
+
+## 15. 快速复核方式
+
+| 复核项 | 命令 / 位置 | 期望 |
+| --- | --- | --- |
+| 单元测试 | `.\mvnw.cmd -f javaee/pom.xml test` | Tests run: 8, Failures: 0, Errors: 0 |
+| 打包 | `.\mvnw.cmd -f javaee/pom.xml clean package` | 生成 `javaee/target/moshi.war` |
+| 仓库地址 | `git remote -v` | `origin` 指向 `javaee-cd-2026-24110741089-wangwenran` |
+| 密钥未入库 | 检索 `MOSHI_DB_PASSWORD`、`MOSHI_LLM_API_KEY` 的赋值来源 | 只来自环境变量 / JVM 系统属性，源码无默认口令 |
+| 文档与实现一致 | 对照 `需求文档.md` 第 5、8 节与 `src/main/java/.../web/servlet`、`WEB-INF/views` | 路由、方法、权限一致 |
+| 截图证据 | `docs/screenshots/`、`docs/runtime-jdk11-build.txt` | 文件存在且内容与报告结论一致 |
+
+

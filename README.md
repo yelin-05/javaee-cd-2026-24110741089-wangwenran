@@ -26,6 +26,12 @@ Java EE 期末大作业课程主工程位于 [`javaee/`](javaee/)。技术栈为
 - JSP + JSTL + EL，无脚本代码；Servlet → Service → DAO 分层
 - `/hello` 课程基础 Servlet 示例与 `/health` 应用/数据库健康检查
 
+## 提交文档
+
+- [`需求文档.md`](需求文档.md)：功能需求（FR-01 ~ FR-19）、核心业务规则、数据需求、接口清单、非功能需求、验收证据与未验证边界。
+- [`AI_LOG.md`](AI_LOG.md)：AI 辅助过程记录（时间、分级、提示要点、产出摘要、人工修改与验证）。
+- 仓库地址：`https://github.com/yelin-05/javaee-cd-2026-24110741089-wangwenran`
+
 ## 快速开始
 
 完整步骤见 [`javaee/DEPLOY.md`](javaee/DEPLOY.md)。
@@ -73,6 +79,8 @@ javaee/
 └── src/test/                       # H2 集成与单元测试
 reports/                            # 八份实验报告，随代码一起上传
 docs/screenshots/                   # 可复现的真实运行截图
+需求文档.md                          # 需求规格说明（功能、数据、接口、验收、边界）
+AI_LOG.md                           # AI 协作记录与复核方式
 ```
 
 ## 配置
