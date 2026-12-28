@@ -10,7 +10,7 @@
 
 > 本日志按课程对 AI 使用的要求如实记录：**时间、分级、目的、提示要点、产出摘要、采纳与修改情况**。
 > 分级说明：**L1 自由使用**（样板、脚本、文档框架等低风险辅助）；**L2 须声明**（涉及业务规则、安全、架构、部署的代码或结论，必须人工审查、修改并在报告中声明）；**L3 禁止**（不得让 AI 代替本人决定课程技术基线、不得把未验证的 AI 输出写成已验证结论）。
-> 说明：仓库里 `reports/` 的八份实验报告记录了各阶段的过程摘要；本文件将其汇总为可逐条核对的 AI 协作日志。文中所有“已验证”均能在 `docs/`、`src/test/` 或 `reports/` 中找到对应证据。
+> 说明：各阶段的过程摘要见实验一至实验八的实验报告；本文件将其汇总为可逐条核对的 AI 协作日志。课程设计仓库只保留交付内容（`README.md`、`docs/`、`db/`、`src/`、`AI_LOG.md`），实验报告 PDF/DOCX、搭档项目与旧部署快照等历史材料已移出仓库（本地归档 + 原选题仓库历史可查）。文中所有“已验证”均能在 `docs/` 或 `src/test/` 中找到对应证据。
 
 ## 1. 早期工程骨架与技术基线纠偏（L2 须声明）
 
@@ -100,7 +100,7 @@
 - 目的：把八份实验报告与 17 张真实运行截图整理成可核对的证据链
 - 提示要点：报告章节按课程格式统一；结论必须对应仓库中的代码、测试与截图；不允许写未验证的结论
 - 产出摘要：实验一至实验八 DOCX/PDF 初稿、截图说明与 README 预览
-- 采纳与修改情况：采纳章节结构；人工逐份核对：删除与实现不符的功能描述，补充“未运行 Docker”“真实大模型未验证”“断库 503 未实测”等边界说明；截图与报告结论一一对应。验证：`reports/` 八份报告、`docs/screenshots/` 17 张截图、`README.md` 预览链接一致。
+- 采纳与修改情况：采纳章节结构；人工逐份核对：删除与实现不符的功能描述，补充“未运行 Docker”“真实大模型未验证”“断库 503 未实测”等边界说明；截图与报告结论一一对应。验证：八份实验报告（本地归档，不在本仓库）、`docs/screenshots/` 17 张截图与 `README.md` 预览链接一致。
 
 ## 11. 双向部署：本机部署搭档的成绩管理系统（L2 须声明）
 
@@ -129,7 +129,7 @@
 - 目的：按课程设计要求新建仓库 `javaee-cd-2026-24110741089-wangwenran-kcsj`，把实验四选题仓库（原 `javaee-cd-2026-24110741089-wangwenran`）的内容迁移进去，补齐 `docs/需求`、`docs/设计`、`docs/测试`、`db/`、`src/`
 - 提示要点：旧仓库保持不动；新仓库保留全部提交历史；仓库目录对齐课程设计要求（`README.md`、`docs/需求`、`docs/设计`、`docs/测试`、`db/`、`src/`、`AI_LOG.md`、`.gitignore`）；迁移后必须重新跑测试证明构建没被破坏
 - 产出摘要：新仓库 `yelin-05/javaee-cd-2026-24110741089-wangwenran-kcsj`（推送全部历史）；`git mv` 把 `javaee/pom.xml` → `pom.xml`、`javaee/src` → `src`、`javaee/src/main/resources/db` → `db`、`需求文档.md` → `docs/需求/需求规格说明书.md`、`javaee/DEPLOY.md` → `docs/设计/部署说明.md`；新增 `docs/设计/架构设计说明书.md`、`数据库设计说明书.md`、`接口清单.md` 与 `docs/测试/测试用例集.md`、`测试报告.md`、`缺陷登记与回归记录.md`
-- 采纳与修改情况：AI 生成迁移命令与文档草稿，本人逐项复核：① 新建仓库、加 `kcsj` 远端并推送 master；旧仓库 `origin` 未改动；② 因为 GitHub 仓库名只接受 ASCII，中文姓名被替换成 `--`，经本人确认后改名为 `-kcsj` 后缀；③ `pom.xml` 增加 `<resource><directory>db</directory><targetPath>db</targetPath></resource>`，否则 `DatabaseSeeder` 在 classpath 找不到 `db/*.json`（首次构建实测发现 `target/classes/db/` 缺失，加 `targetPath` 后 14 个脚本进入 `WEB-INF/classes/db/`）；④ 同步改写 `Dockerfile`、`docker-compose.yml`、`.github/workflows/ci.yml`、`.vscode/tasks.json` 中的旧路径；⑤ 文档中的功能、路由、测试数量一律以代码与 `docs/screenshots/` 证据为准，未新增未实现的功能描述；⑥ README 按新布局重写（抽题编号留待按任务书填写），其中运行参数一律对照源码核对（`MOSHI_DB_URL/USER/PASSWORD/SEED`、`MOSHI_LLM_*`、JVM 属性 `moshi.upload.dir`），删除了 AI 草稿里臆造的 `MOSHI_SEED_DEMO`、`MOSHI_UPLOAD_DIR` 等不存在的变量；⑦ 顺带修正 `双向部署文件(王文冉)/` 快照目录内的过期路径（`javaee/src/main/resources/db/` → 包内根目录），并在该目录 `DEPLOY.md` 顶部加「快照说明」，说明其为 2026-12-08 交付给搭档的独立部署包、命令以包根为基准
+- 采纳与修改情况：AI 生成迁移命令与文档草稿，本人逐项复核：① 新建仓库、加 `kcsj` 远端并推送 master；旧仓库 `origin` 未改动；② 因为 GitHub 仓库名只接受 ASCII，中文姓名被替换成 `--`，经本人确认后改名为 `-kcsj` 后缀；③ `pom.xml` 增加 `<resource><directory>db</directory><targetPath>db</targetPath></resource>`，否则 `DatabaseSeeder` 在 classpath 找不到 `db/*.json`（首次构建实测发现 `target/classes/db/` 缺失，加 `targetPath` 后 14 个脚本进入 `WEB-INF/classes/db/`）；④ 同步改写 `Dockerfile`、`docker-compose.yml`、`.github/workflows/ci.yml`、`.vscode/tasks.json` 中的旧路径；⑤ 文档中的功能、路由、测试数量一律以代码与 `docs/screenshots/` 证据为准，未新增未实现的功能描述；⑥ README 按新布局重写（抽题编号留待按任务书填写），其中运行参数一律对照源码核对（`MOSHI_DB_URL/USER/PASSWORD/SEED`、`MOSHI_LLM_*`、JVM 属性 `moshi.upload.dir`），删除了 AI 草稿里臆造的 `MOSHI_SEED_DEMO`、`MOSHI_UPLOAD_DIR` 等不存在的变量；⑦ 不属于课程设计交付的产物（实验报告 `reports/`、搭档的成绩管理系统副本、2026-12-08 的部署快照 `双向部署文件(王文冉)/`（含已构建的 `moshi.war`）、本地日志与 zip 包）整体移出仓库，本地归档保留、旧提交历史可查；仓库根只保留交付内容：`README.md`、`docs/`、`db/`、`src/`、`deploy/`、`Dockerfile`、`docker-compose.yml`、`.env.example`、`AI_LOG.md`、`mvnw`/`mvnw.cmd`、`pom.xml`、`.gitignore`、`.editorconfig`、`.github/`、`.mvn/`、`.vscode/`
 - 验证：迁移后 `.\mvnw.cmd clean package` 输出 `Tests run: 8, Failures: 0, Errors: 0, Skipped: 0`、`BUILD SUCCESS`（2026-12-28，本机 JDK 21 编译，`maven.compiler.release=11`）；`target/moshi.war` 内 `WEB-INF/classes/db/` 含 14 个脚本文件
 
 ## 14. 未采纳的建议及原因（汇总）
