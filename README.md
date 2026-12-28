@@ -1,8 +1,15 @@
 # 魔识 · JavaEE 8 互动答题与素材管理
 
-Java EE 期末大作业课程主工程位于 [`javaee/`](javaee/)。技术栈为 **JDK 11 + JavaEE 8（`javax.servlet.*`）+ Tomcat 9 + JSP/JSTL + Service + 原生 JDBC + MySQL 8+**，构建产物是 `javaee/target/moshi.war`。
+JavaEE 课程设计（期末大作业）主工程，仓库按 Maven 标准布局组织在根目录：技术栈为 **JDK 11 + JavaEE 8（`javax.servlet.*`）+ Tomcat 9 + JSP/JSTL + Servlet → Service → DAO 分层 + 原生 JDBC + MySQL 8+**，构建产物为 `target/moshi.war`（上下文路径 `/moshi`）。
 
-课程评分、部署截图和实验报告均以 `javaee/` 为准；仓库只保留这一套 JavaEE 8 课程主工程。
+| 项 | 内容 |
+| --- | --- |
+| 课程 | JavaEE 程序设计 · 课程设计（期末大作业） |
+| 选题 | 魔识 —— 在线答题、排行榜、积分任务、素材库与 AI 出题演示 |
+| 抽题编号 | 待补充（按课程设计任务书填写） |
+| 作者 | 王文冉 · 学号 24110741089 · 24 软工 2 班 |
+| 课程设计仓库 | `https://github.com/yelin-05/javaee-cd-2026-24110741089-wangwenran-kcsj`（远端名 `kcsj`） |
+| 迁移来源 | 原选题仓库 `https://github.com/yelin-05/javaee-cd-2026-24110741089-wangwenran`（保留完整提交历史，未改动） |
 
 ## 项目预览
 
@@ -17,103 +24,147 @@ Java EE 期末大作业课程主工程位于 [`javaee/`](javaee/)。技术栈为
 ## 功能
 
 - 五分区题库、三档难度、服务端判分、单题限时与速度奖励
-- Session 登录、BCrypt 密码摘要、登录后 Session 更新、账号状态实时校验
-- 认证/授权/UTF-8/CSRF/安全响应头过滤器
+- Session 登录、BCrypt 密码摘要、登录后 Session 轮换、账号状态实时校验
+- 认证 / 授权 / UTF-8 / CSRF / 安全响应头过滤器
 - 成绩入库、总榜与分区榜、个人中心
-- 任务进度实时统计、事务与唯一键保证奖励只领取一次
-- 图片内容校验、UUID 落盘、上传者记录、数据库登记后下载
-- Mock / OpenAI 兼容真实大模型双通道
+- 任务进度实时统计、事务 + 行锁 + 唯一键保证奖励只领取一次
+- 图片内容校验、UUID 落盘、上传者记录、数据库登记后方可下载
+- Mock / OpenAI 兼容真实大模型双通道（默认 Mock，无需密钥即可演示）
 - JSP + JSTL + EL，无脚本代码；Servlet → Service → DAO 分层
-- `/hello` 课程基础 Servlet 示例与 `/health` 应用/数据库健康检查
+- `/hello` 课程基础 Servlet 示例与 `/health` 应用 / 数据库健康检查
 
-## 提交文档
+## 环境要求
 
-- [`需求文档.md`](需求文档.md)：功能需求（FR-01 ~ FR-19）、核心业务规则、数据需求、接口清单、非功能需求、验收证据与未验证边界。
-- [`AI_LOG.md`](AI_LOG.md)：AI 辅助过程记录（时间、分级、提示要点、产出摘要、人工修改与验证）。
-- 仓库地址：`https://github.com/yelin-05/javaee-cd-2026-24110741089-wangwenran`
+| 项 | 要求 |
+| --- | --- |
+| JDK | **11**（构建与运行必须一致；本机验证使用 Temurin 11.0.33） |
+| 构建 | Maven Wrapper（`.\mvnw.cmd` / `./mvnw`，无需单独安装 Maven） |
+| Web 容器 | Apache Tomcat **9.0.x**（JavaEE 8 / `javax.*`，不要用 Tomcat 10+） |
+| 数据库 | MySQL 8.0+（开发环境为 MySQL 9.7），库名 `moshi`，字符集 `utf8mb4` |
+
+> Tomcat 10 及以上使用 Jakarta 命名空间，本项目基于 JavaEE 8，无法直接部署。
 
 ## 快速开始
 
-完整步骤见 [`javaee/DEPLOY.md`](javaee/DEPLOY.md)。
+### 1. 初始化数据库
 
 ```powershell
-# 1. 使用 JDK 11，并确认构建与运行环境一致
-java -version  # 应为 11.x
-
-# 2. 初始化数据库（脚本不会清空已有表）
-mysql --default-character-set=utf8mb4 -u root -p < javaee/src/main/resources/db/schema-mysql.sql
-
-# 2. 配置数据库密码（不要写进代码）
-$env:MOSHI_DB_URL = "jdbc:mysql://localhost:3306/moshi?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai"
-$env:MOSHI_DB_USER = "moshi_app"
-$env:MOSHI_DB_PASSWORD = "你的数据库密码"
-
-# 3. 测试并构建 WAR
-.\mvnw.cmd -f javaee/pom.xml test package
+mysql -u root -p --default-character-set=utf8mb4 < db/schema-mysql.sql
 ```
 
-将 `javaee/target/moshi.war` 部署到 Tomcat 9 的 `webapps`，访问 `http://localhost:8080/moshi/home`。自动化测试使用 H2，不需要额外启动 MySQL。`maven.compiler.release=11`，请同时把 Maven 和 Tomcat 的 `JAVA_HOME` 固定为 JDK 11。
+建库建表后，`db/questions*.json`（共 280 道题）与 `db/tasks.json`（5 个任务）会在应用首次启动时由 `DatabaseSeeder` 幂等导入：表为空时写入，非空时跳过（设置 `MOSHI_DB_SEED=false` 可关闭；种子从 classpath 的 `db/` 读取，构建时由 `pom.xml` 复制进 WAR）。演示账号（`admin` / `player01` / `player02`，口令均为 `password`，仅用于本地演示）需手工导入：
 
-## 目录
+```powershell
+mysql -u root -p moshi --default-character-set=utf8mb4 < db/data-demo-mysql.sql
+```
+
+> `data-demo-mysql.sql` 含公开演示口令，禁止用于公网环境。
+
+### 2. 配置运行参数
+
+数据库账号口令只从**环境变量或 JVM 系统属性**读取，源码中不保存任何口令（`MOSHI_DB_USER` / `MOSHI_DB_PASSWORD` 缺失时启动即报「缺少数据库配置」）：
+
+| 参数 | 读取方式 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `MOSHI_DB_URL` | 环境变量 / `-D` 系统属性 | `jdbc:mysql://localhost:3306/moshi?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai` | JDBC 连接串 |
+| `MOSHI_DB_USER` | 环境变量 / `-D` 系统属性 | 无（必填） | 数据库账号 |
+| `MOSHI_DB_PASSWORD` | 环境变量 / `-D` 系统属性 | 无（必填） | 数据库口令 |
+| `MOSHI_DB_SEED` | 环境变量 / `-D` 系统属性 | 开启 | 设为 `false` 关闭启动时的题库 / 任务种子导入 |
+| `moshi.upload.dir` | JVM 系统属性 `-D` | `${user.home}/.moshi/uploads` | 素材上传目录，需可写 |
+| `MOSHI_LLM_MODE` | 环境变量 / `-D` 系统属性 | `mock` | 出题通道：`mock`（离线演示）或真实 OpenAI 兼容接口 |
+| `MOSHI_LLM_BASE_URL` | 环境变量 / `-D` 系统属性 | `https://api.deepseek.com/v1` | 真实通道接口地址 |
+| `MOSHI_LLM_API_KEY` | 环境变量 / `-D` 系统属性 | 空 | 真实通道密钥，不要提交到仓库 |
+| `MOSHI_LLM_MODEL` | 环境变量 / `-D` 系统属性 | `deepseek-chat` | 真实通道模型名 |
+| `MOSHI_LLM_TIMEOUT_SECONDS` | 环境变量 / `-D` 系统属性 | `30` | 真实通道超时秒数 |
+
+环境变量写法示例（PowerShell）：
+
+```powershell
+$env:MOSHI_DB_USER = 'moshi_app'
+$env:MOSHI_DB_PASSWORD = '本机设置的密码'
+$env:MOSHI_LLM_MODE = 'mock'
+```
+
+仓库根的 `.env.example` 是 **docker-compose** 用的变量模板（`MYSQL_ROOT_PASSWORD`、`MOSHI_DB_USER`、`MOSHI_DB_PASSWORD`、`MOSHI_HTTP_PORT`、`MOSHI_CONTEXT_PATH`），复制为 `.env` 后供 `docker compose` 读取；本地 Tomcat 部署请用上面的环境变量或 `-D` 参数。
+
+### 3. 构建
+
+```powershell
+# 确认 JDK 版本为 11
+java -version
+.\mvnw.cmd clean package
+```
+
+产物：`target/moshi.war`；测试：`.\mvnw.cmd test`（8 个 JUnit 测试，使用 H2 内存库，不需要 MySQL）。
+
+### 4. 部署运行
+
+把 `target/moshi.war` 复制到 Tomcat 9 的 `webapps/`（或通过 `deploy/` 脚本本地部署），带上述环境变量启动 Tomcat 后访问：
+
+- 首页 `http://localhost:8080/moshi/home`
+- 健康检查 `http://localhost:8080/moshi/health`（期望 `{"status":"UP","db":"UP","version":"1.0.0"}`）
+- 课程示例 `http://localhost:8080/moshi/hello?name=张三`
+
+详细步骤（独立 Tomcat、端口、日志、验证脚本、Docker 说明与常见问题）见 [`docs/设计/部署说明.md`](docs/设计/部署说明.md)。
+
+## 目录结构
 
 ```text
-javaee/
-├── pom.xml                         # WAR、Java 11、JUnit 5、H2 测试依赖
-├── DEPLOY.md                       # MySQL/Tomcat/Docker 部署说明
-├── Dockerfile
-├── docker-compose.yml
-├── .env.example
-├── deploy/                         # 容器上下文路径、部署后健康验证脚本
-├── src/main/java/com/example/moshi/
-│   ├── bootstrap/DatabaseSeeder.java
-│   ├── dao/                        # PreparedStatement + try-with-resources
-│   ├── entity/ / model/
-│   ├── service/                    # 业务服务层
-│   ├── util/
-│   └── web/
-│       ├── filter/                 # 编码、会话、CSRF、认证、授权、安全头
-│       ├── servlet/
-│       └── support/
-├── src/main/resources/db/          # MySQL 脚本、演示账号、题库与任务种子
-├── src/main/webapp/WEB-INF/        # web.xml、JSP/JSTL 视图
-└── src/test/                       # H2 集成与单元测试
-reports/                            # 八份实验报告，随代码一起上传
-docs/screenshots/                   # 可复现的真实运行截图
-需求文档.md                          # 需求规格说明（功能、数据、接口、验收、边界）
-AI_LOG.md                           # AI 协作记录与复核方式
+.
+├─ pom.xml                  Maven 配置（war 打包，finalName=moshi；db/ 作为资源打入 classpath 的 db/）
+├─ mvnw / mvnw.cmd          Maven Wrapper
+├─ src/
+│  ├─ main/java/com/example/moshi/
+│  │  ├─ bootstrap/        DatabaseSeeder（启动时幂等导入题库与任务）
+│  │  ├─ dao/ entity/ model/ util/       数据访问、实体、领域模型（QuizRound 等）、工具
+│  │  ├─ service/          AuthService、QuizService、TaskService、AssetService、LlmService 等
+│  │  └─ web/              servlet/（14 个 Servlet）、filter/（6 个过滤器）、support/（Redirects、SessionIdentity）
+│  ├─ main/webapp/         static/ 静态资源、WEB-INF/web.xml、WEB-INF/views/*.jsp（含 views/inc/*.jspf 公共片段）
+│  └─ test/                JUnit 5 测试类、H2 测试脚本与 H2 内存库工具
+├─ db/                     建库脚本 schema-mysql.sql、演示数据、题库与任务种子 JSON
+├─ docs/
+│  ├─ 需求/                需求规格说明书
+│  ├─ 设计/                架构设计说明书、数据库设计说明书、接口清单、部署说明
+│  ├─ 测试/                测试用例集、测试报告、缺陷登记与回归记录
+│  └─ screenshots/         真实运行截图与响应记录（17 张截图 + 文本证据）
+├─ deploy/                 本地部署与验证脚本、Tomcat 配置示例
+├─ .github/workflows/      GitHub Actions（构建 + 测试 + WAR 归档）
+├─ Dockerfile
+├─ docker-compose.yml
+├─ .env.example
+└─ AI_LOG.md               AI 辅助过程记录
 ```
 
-## 配置
+## 文档导航
 
-| 环境变量 | 说明 |
+| 文档 | 内容 |
 | --- | --- |
-| `MOSHI_DB_URL` | JDBC URL，默认数据库名为 `moshi` |
-| `MOSHI_DB_USER` | 数据库账号，无默认值 |
-| `MOSHI_DB_PASSWORD` | 数据库密码，无默认值，禁止硬编码 |
-| `MOSHI_HTTP_PORT` | Compose 宿主机 HTTP 端口，默认 `18080` |
-| `MOSHI_CONTEXT_PATH` | Compose 上下文路径，默认 `ROOT`；只允许字母、数字、`_`、`-` |
-| `MOSHI_DB_SEED` | 是否在空表时导入题目和任务，默认 `true` |
-| `MOSHI_LLM_MODE` | `mock` 或 `real`，默认 `mock` |
-| `MOSHI_LLM_BASE_URL` | OpenAI 兼容接口根地址 |
-| `MOSHI_LLM_API_KEY` | 仅在运行环境设置 |
-| `MOSHI_LLM_MODEL` | 模型名称 |
-| `MOSHI_LLM_TIMEOUT_SECONDS` | 请求超时，默认 30 秒 |
+| [需求规格说明书](docs/需求/需求规格说明书.md) | 项目背景、干系人、功能需求 FR-01 ~ FR-19、业务规则 R1 ~ R6、数据与接口需求、非功能需求、验收证据与未验证边界 |
+| [架构设计说明书](docs/设计/架构设计说明书.md) | 技术基线、分层与包结构、模块划分、过滤器链、关键流程时序、架构决策 ADR-01 ~ ADR-08、设计边界 |
+| [数据库设计说明书](docs/设计/数据库设计说明书.md) | E-R 关系、6 张表字段明细、索引与唯一约束、种子数据、事务与并发策略 |
+| [接口清单](docs/设计/接口清单.md) | 通用约定、状态码、路由总表、过滤器拦截矩阵、13 组接口明细 |
+| [部署说明](docs/设计/部署说明.md) | 环境要求、数据库初始化、构建与部署步骤、验证清单、Docker 说明、常见问题 |
+| [测试用例集](docs/测试/测试用例集.md) | 8 条自动化用例 + 21 条页面 / 部署验收用例、需求追溯矩阵 |
+| [测试报告](docs/测试/测试报告.md) | 测试环境、执行结果、通过率统计、未覆盖项、结论与复现步骤 |
+| [缺陷登记与回归记录](docs/测试/缺陷登记与回归记录.md) | 14 条真实缺陷的现象、复现、根因、修复与回归证据 |
+| [AI_LOG.md](AI_LOG.md) | AI 辅助开发过程记录（时间、分级、提示要点、产出、人工修改与验证） |
 
-`data-demo-mysql.sql` 含固定演示密码，只允许在本机课程演示使用。正式部署不要导入该文件，也不要把数据库密码、API Key 或 `.env` 提交到 GitHub。
+## 数据库
 
-## 验证
+- 建库建表：`db/schema-mysql.sql`（库 `moshi`，6 张表 `t_user` / `t_question` / `t_score` / `t_task` / `t_user_task` / `t_asset`）
+- 演示账号：`db/data-demo-mysql.sql`
+- 种子数据：`db/questions.json`（80 题）+ `db/questions-<分区>-<难度>.json`（10 组各 20 题）共 280 题，`db/tasks.json` 5 条任务
+- 测试用表结构：`src/test/resources/schema-h2.sql`（H2 内存库）
 
-```bash
-./mvnw -f javaee/pom.xml test
-./mvnw -f javaee/pom.xml package
-# 部署后验证：HTTP 200 且 status/db 均为 UP
-bash javaee/deploy/verify.sh http://127.0.0.1:18080/moshi
-```
+## AI 工具使用声明
 
-测试覆盖认证、重定向防护、答题限时与选项校验、任务幂等领取、Mock 大模型数据结构。Tomcat/MySQL 实机截图与报告见 `reports/` 和 `docs/screenshots/`。
+本项目在课程允许范围内使用 AI 编程助手作为**辅助**：用于方案讨论、代码骨架生成、文档草拟与缺陷复盘；所有 AI 产出的内容均经过本人通读、修改与验证，最终以本仓库代码与实测证据为准。
 
-## 本机最终验证
+- 使用过程、每次提示要点、AI 产出与人工改动、验证结论：见 [`AI_LOG.md`](AI_LOG.md)
+- AI 初稿引入并已修复的问题（Spring Boot 偏离基线、默认口令、会话固定、上传校验、任务并发重复发奖等）见 [缺陷登记与回归记录](docs/测试/缺陷登记与回归记录.md)
 
-2026-11-24 已使用 Temurin JDK 11.0.33 完成 Maven 测试与 WAR 构建，8 项测试全部通过；独立 Tomcat 9.0.121 + MySQL 启动后，`/moshi/home`、`/moshi/hello`、`/moshi/health` 均返回 HTTP 200，健康检查返回 `status=UP`、`db=UP`。构建输出与运行证据保存在 `docs/runtime-jdk11-build.txt` 和 `docs/screenshots/jdk11-*`。Docker 与公网部署未执行。
+## 验证状态与已知边界
 
-2026-12-03 复跑 `.\mvnw.cmd -f javaee/pom.xml test`，8 项测试全部通过（`BUILD SUCCESS`）。
+已验证：`.\mvnw.cmd clean package` 通过（8/8 测试），JDK 11 + Tomcat 9 + MySQL 真实启动后首页 / 健康检查 / 答题 / 任务 / 素材 / 排行榜 / 管理员后台均正常（证据见 [`docs/screenshots/`](docs/screenshots/)）。
+
+未验证（不作已通过声明）：真实大模型 API 调用、Docker 镜像构建与容器实跑、公网部署、并发压测、数据库断开时 `/health` 返回 503、管理员写操作（后台当前只读）。
