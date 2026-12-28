@@ -84,6 +84,7 @@
             </resource>
             <resource>
                 <directory>db</directory>
+                <targetPath>db</targetPath>
             </resource>
         </resources>
         <plugins>
