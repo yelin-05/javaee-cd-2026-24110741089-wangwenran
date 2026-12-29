@@ -5,7 +5,7 @@
 | 项目 | 魔识 —— 基于 JavaEE 8 的在线答题、排行榜与积分任务平台 |
 | 作者 | 王文冉（学号 24110741089，24 软工 2 班） |
 | 仓库 | https://github.com/yelin-05/javaee-cd-2026-24110741089-wangwenran-kcsj |
-| 记录日期 | 2026-11 至 2026-12-28 |
+| 记录日期 | 2026-11 至 2026-12-29 |
 | 所用工具 | VS Code 内的 AI 编程助手（Cline；模型以各次会话实际配置为准） |
 
 > 本日志按课程对 AI 使用的要求如实记录：**时间、分级、目的、提示要点、产出摘要、采纳与修改情况**。
@@ -141,6 +141,7 @@
 - 在源码或 `docker-compose.yml` 中写死数据库口令：违反“敏感配置不入库”，改为环境变量模板 + `.env` 忽略。
 - 用“先查询再插入”的普通流程实现任务奖励：并发下会重复加分，改为事务 + 行锁 + 唯一键兜底。
 - 用前端 JS 计时并提交分数：客户端可伪造，改为服务端记录每题开始时间与判分。
+- 把 JDK 升到 25、Maven Wrapper 升到 3.9.11 的「运行时升级」建议（2026-12-29 由本机 IDE 的 Java 升级工具自动产出）：课程交付基线是 JDK 11 + JavaEE 8（`javax.servlet`）+ Tomcat 9，`docs/runtime-jdk11-build.txt` 与全部运行截图都按 JDK 11 取得，升级会让构建配置、文档与证据三方不一致，故不采纳，基线保持不变。
 
 ## 15. AI 使用边界声明
 
@@ -148,12 +149,24 @@
 - 本人负责：技术选型与取舍、业务规则确认（判分/限时/任务幂等/上传校验）、数据库与接口设计、所有代码的阅读与修改、测试执行与结果核对、真实部署与截图取证。
 - 所有实质性协作均在本文件与八份实验报告中声明；AI 给出的“未验证”内容没有写成“已验证”，未隐瞒任何实质性协作。
 
-## 16. 快速复核方式
+## 16. 安全与数据合规自查：扫描脚本、配置加固与测试补强（L1 自由使用 + L2 须声明）
+
+- 时间：2026-12-29
+- 工具：Cline（VS Code 内的 AI 编程助手）
+- 分级：L1 自由使用（扫描脚本、文档整理）+ L2 须声明（`DatabaseSeeder` 数据访问改法、`web.xml` 会话配置、新增测试）
+- 目的：按节点五要求补《安全自查表》，并用可复跑的静态扫描把「SQL 注入、越权、敏感信息、会话、上传、日志、依赖」逐项核对成能查证据的结论
+- 提示要点：先按 `docs/需求` 与 `docs/测试` 的既有结论列出待查项，再逐条回到代码里找实现位置；能脚本化的写成扫描规则，不能脚本化的写明"代码审查"；发现问题先修，再写进整改记录；不把没做过的验证写成已通过
+- 产出摘要：`deploy/security-check.ps1`（18 条规则：`Statement` 拼接、`PreparedStatement`、`jakarta`、硬编码口令、环境变量读取、`printStackTrace`、JSP scriptlet、错误页泄密、`HttpOnly`、`tracking-mode`、`encodeURL`、安全响应头、CSRF 常量时间比较、BCrypt、WAR 打包、Spring 依赖、`provided` 范围、`.gitignore`）；`docs/测试/安全自查表.md`（SEC-01 ~ SEC-40、4 项整改、未验证边界）；`docs/测试/安全自查扫描输出.txt`（扫描输出归档）；`src/test/java/com/example/moshi/web/WebXmlConfigTest.java`（3 个配置回归测试）
+- 采纳与修改情况：AI 生成扫描脚本与自查表草稿，本人复核后落地：① 脚本首轮就扫出 `DatabaseSeeder.count()` 用 `Statement` 拼接表名（`"SELECT COUNT(*) FROM " + table`），与需求文档 §4「不使用 `Statement` 拼接 SQL」冲突 —— 改为 `COUNT_QUESTIONS` / `COUNT_TASKS` 两个固定 SQL 常量 + `PreparedStatement`，删掉 `java.sql.Statement` 导入；② `web.xml` 增加 `<cookie-config><http-only>true</http-only></cookie-config>` 与 `<tracking-mode>COOKIE</tracking-mode>`：原先 `HttpOnly` 只依赖 Tomcat 默认值，且未限制 `;jsessionid=` 形式的 URL 重写（代码未使用 `encodeURL`，改后不影响登录态）；③ 新增 `WebXmlConfigTest`，把会话配置、过滤器顺序与拦截映射、统一错误页纳入自动化回归；④ 《测试用例集》§4 追溯矩阵的 FR 编号与需求文档错位（首页被写成 FR-03、缺 FR-03「账号状态与角色实时校验」），按需求文档 §5.1 重排；⑤ 同步更新 `需求规格说明书`（§9.1、§10.1、§11、§12）、`测试报告`（11 项自动化测试、通过率 84.4%）、`README` 与 `测试用例集`（TC-30 ~ TC-32）；⑥ 未写任何未执行结论：Docker、真实大模型、公网部署、断库 503、并发压测，以及 TC-14 / TC-20 / TC-23 / TC-27 的取证缺口，都在自查表 §5 如实标注
+- 验证：`.\\mvnw.cmd test`（Temurin JDK 11.0.33，仓库内 `.tools/jdk11`）输出 `Tests run: 11, Failures: 0, Errors: 0, Skipped: 0`、`BUILD SUCCESS`；`pwsh -NoProfile -File deploy/security-check.ps1` 18 项全 PASS、退出码 0，输出归档在 `docs/测试/安全自查扫描输出.txt`
+
+## 17. 快速复核方式
 
 | 复核项 | 命令 / 位置 | 期望 |
 | --- | --- | --- |
-| 单元测试 | `.\mvnw.cmd test` | Tests run: 8, Failures: 0, Errors: 0 |
+| 单元测试 | `.\mvnw.cmd test` | Tests run: 11, Failures: 0, Errors: 0 |
 | 打包 | `.\mvnw.cmd clean package` | 生成 `target/moshi.war` |
+| 安全自查 | `pwsh -NoProfile -File deploy/security-check.ps1` | 18 项全 PASS，退出码 0（输出见 `docs/测试/安全自查扫描输出.txt`） |
 | 仓库地址 | `git remote -v` | `kcsj` 指向课程设计仓库 `javaee-cd-2026-24110741089-wangwenran-kcsj`（`origin` 为原选题仓库） |
 | 密钥未入库 | 检索 `MOSHI_DB_PASSWORD`、`MOSHI_LLM_API_KEY` 的赋值来源 | 只来自环境变量 / JVM 系统属性，源码无默认口令 |
 | 文档与实现一致 | 对照 `需求文档.md` 第 5、8 节与 `src/main/java/.../web/servlet`、`WEB-INF/views` | 路由、方法、权限一致 |
