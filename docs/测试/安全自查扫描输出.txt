@@ -1,0 +1,30 @@
+# 魔识 · 源码安全自查扫描输出（证据）
+# 命令：pwsh -NoProfile -File deploy/security-check.ps1（Windows，仓库根执行）
+# 脚本：deploy/security-check.ps1；对应文档：docs/测试/安全自查表.md
+
+魔识 · 源码安全自查（对应 docs/测试/安全自查表.md）
+仓库根：D:\JavaEE实训\Java EE期末大作业
+时间：2026-12-29 14:22:54 +08:00
+PowerShell：7.7.1
+扫描文件：Java 52 个，JSP/JSPF 18 个，配置 3 个
+
+[PASS] SEC-01 | 源码不使用 Statement 拼接 SQL（期望不出现）-> 未命中（扫描 52 个文件）
+[PASS] SEC-02 | DAO 使用 PreparedStatement 占位符（期望出现）-> 命中（扫描 7 个文件）
+[PASS] SEC-03 | 不使用 Jakarta 命名空间（JavaEE 8 基线）（期望不出现）-> 未命中（扫描 71 个文件）
+[PASS] SEC-04 | 源码不写死口令 / 密钥字面量（期望不出现）-> 未命中（扫描 52 个文件）
+[PASS] SEC-05 | 数据库配置来自环境变量或 JVM 系统属性（期望出现）-> 命中（扫描 1 个文件）
+[PASS] SEC-06 | 不向标准输出打印堆栈（printStackTrace / System.out）（期望不出现）-> 未命中（扫描 52 个文件）
+[PASS] SEC-07 | JSP 不含 Java scriptlet（只用 JSTL / EL）（期望不出现）-> 未命中（扫描 18 个文件）
+[PASS] SEC-08 | 错误页不输出异常明细（期望不出现）-> 未命中（扫描 2 个文件）
+[PASS] SEC-09 | web.xml 显式声明会话 Cookie HttpOnly（期望出现）-> 命中（扫描 1 个文件）
+[PASS] SEC-10 | web.xml 只允许 Cookie 追踪会话（禁用 URL 重写）（期望出现）-> 命中（扫描 1 个文件）
+[PASS] SEC-11 | 代码未使用 encodeURL / encodeRedirectURL（期望不出现）-> 未命中（扫描 52 个文件）
+[PASS] SEC-12 | 安全响应头过滤器设置 CSP 与 X-Frame-Options（期望出现）-> 命中（扫描 1 个文件）
+[PASS] SEC-13 | CSRF 校验使用常量时间比较（期望出现）-> 命中（扫描 1 个文件）
+[PASS] SEC-14 | 口令摘要使用 BCrypt（期望出现）-> 命中（扫描 1 个文件）
+[PASS] SEC-15 | pom.xml 以 WAR 打包交付（期望出现）-> 命中（扫描 1 个文件）
+[PASS] SEC-16 | pom.xml 不引入 Spring 等课程基线外框架（期望不出现）-> 未命中（扫描 1 个文件）
+[PASS] SEC-17 | pom.xml 声明 Servlet API 为 provided（期望出现）-> 命中（扫描 1 个文件）
+[PASS] SEC-18 | .gitignore 忽略 .env、target/ 与 *.log（期望出现）-> 命中（扫描 1 个文件）
+
+汇总：18 项检查，通过 18，未通过 0
