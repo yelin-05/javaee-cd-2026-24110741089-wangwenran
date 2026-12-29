@@ -76,8 +76,18 @@
     <request-character-encoding>UTF-8</request-character-encoding>
     <response-character-encoding>UTF-8</response-character-encoding>
 
+    <!--
+      会话配置：
+      - http-only：显式声明会话 Cookie 禁止脚本读取（Tomcat 默认已开启，这里写明避免换容器/配置漂移后失效）；
+      - tracking-mode：只允许 Cookie 追踪会话，禁用 ;jsessionid= 形式的 URL 重写，避免会话 ID 出现在 URL、Referer 与访问日志里。
+      代码中未使用 encodeURL/encodeRedirectURL（见 docs/测试/安全自查表.md SEC-09），改为仅 Cookie 追踪不会影响登录态。
+    -->
     <session-config>
         <session-timeout>60</session-timeout>
+        <cookie-config>
+            <http-only>true</http-only>
+        </cookie-config>
+        <tracking-mode>COOKIE</tracking-mode>
     </session-config>
 
     <!--

@@ -11,7 +11,6 @@ import java.io.InputStream;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
-import java.sql.Statement;
 import java.util.List;
 
 @WebListener
@@ -25,6 +24,10 @@ public class DatabaseSeeder implements ServletContextListener {
             "questions-extra-geography-a.json", "questions-extra-geography-b.json",
             "questions-extra-history-a.json", "questions-extra-history-b.json",
             "questions-extra-science-a.json", "questions-extra-science-b.json");
+
+    /** 种子幂等判断用的固定 SQL：表名写成常量，不再拼接字符串。 */
+    private static final String COUNT_QUESTIONS = "SELECT COUNT(*) FROM t_question";
+    private static final String COUNT_TASKS = "SELECT COUNT(*) FROM t_task";
 
     @Override
     public void contextInitialized(ServletContextEvent event) {
@@ -47,7 +50,7 @@ public class DatabaseSeeder implements ServletContextListener {
     }
 
     private void seedQuestions(Connection connection) throws Exception {
-        if (count(connection, "t_question") > 0) {
+        if (count(connection, COUNT_QUESTIONS) > 0) {
             return;
         }
         String sql = "INSERT INTO t_question (category, question, options_json, answer_index, explanation, difficulty, status) "
@@ -74,7 +77,7 @@ public class DatabaseSeeder implements ServletContextListener {
     }
 
     private void seedTasks(Connection connection) throws Exception {
-        if (count(connection, "t_task") > 0) {
+        if (count(connection, COUNT_TASKS) > 0) {
             return;
         }
         String sql = "INSERT INTO t_task (title, description, category, target_count, reward_points, status) "
@@ -96,9 +99,16 @@ public class DatabaseSeeder implements ServletContextListener {
         }
     }
 
-    private int count(Connection connection, String table) throws Exception {
-        try (Statement statement = connection.createStatement();
-             ResultSet result = statement.executeQuery("SELECT COUNT(*) FROM " + table)) {
+    /**
+     * 统计行数（种子幂等判断）。
+     *
+     * <p>表名不再用 Statement 拼接：调用方传入 {@code COUNT_QUESTIONS} / {@code COUNT_TASKS}
+     * 这两个固定 SQL 常量，统一走 PreparedStatement，与「不使用 Statement 拼接 SQL」的约定一致
+     * （见 docs/测试/安全自查表.md SEC-01）。
+     */
+    private int count(Connection connection, String sql) throws Exception {
+        try (PreparedStatement ps = connection.prepareStatement(sql);
+             ResultSet result = ps.executeQuery()) {
             return result.next() ? result.getInt(1) : 0;
         }
     }
