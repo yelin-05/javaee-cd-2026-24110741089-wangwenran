@@ -2,6 +2,12 @@
 --  MySQL 建表（正式 / 评分档）
 --  全部 IF NOT EXISTS：重复启动不会清掉已有数据
 --  字符集 utf8mb4，排序规则统一，中文与 emoji 都能存
+--
+--  外键与级联策略（详见 docs/设计/数据库设计说明书.md §2.1）：
+--    本脚本不定义 FOREIGN KEY，因此没有任何 ON DELETE / ON UPDATE 级联规则；
+--    关联列（t_score.user_id、t_user_task.user_id / task_id、t_asset.uploader_id）
+--    只建索引，引用一致性由 Service 层保证；用户 / 任务 / 题目都用 status 字段软标记，
+--    业务代码中没有物理 DELETE。将来若启用物理外键，建议的级联规则见文档 §2.1。
 -- =====================================================================
 
 CREATE DATABASE IF NOT EXISTS moshi
