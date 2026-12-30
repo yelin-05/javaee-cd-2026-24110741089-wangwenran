@@ -8,8 +8,8 @@ JavaEE 课程设计（期末大作业）主工程，仓库按 Maven 标准布局
 | 选题 | 魔识 —— 在线答题、排行榜、积分任务、素材库与 AI 出题演示 |
 | 抽题编号 | 待补充（按课程设计任务书填写） |
 | 作者 | 王文冉 · 学号 24110741089 · 24 软工 2 班 |
-| 课程设计仓库 | `https://github.com/yelin-05/javaee-cd-2026-24110741089-wangwenran-kcsj`（远端名 `kcsj`） |
-| 迁移来源 | 原选题仓库 `https://github.com/yelin-05/javaee-cd-2026-24110741089-wangwenran`（保留完整提交历史，未改动） |
+| 课程设计仓库 | `https://github.com/yelin-05/javaee-cd-2026-24110741089-wangwenran`（远端名 `kcsj`） |
+| 迁移来源 | 原选题仓库 `https://github.com/yelin-05/javaee-cd-2026-24110741089-wangwenran-topic`（保留完整提交历史，未改动；2026-12-30 为给课程设计仓库让出名称而改名） |
 
 ## 项目预览
 

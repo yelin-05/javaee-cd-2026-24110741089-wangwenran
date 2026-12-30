@@ -4,8 +4,8 @@
 | --- | --- |
 | 项目 | 魔识 —— 基于 JavaEE 8 的在线答题、排行榜与积分任务平台 |
 | 作者 | 王文冉（学号 24110741089，24 软工 2 班） |
-| 仓库 | https://github.com/yelin-05/javaee-cd-2026-24110741089-wangwenran-kcsj |
-| 记录日期 | 2026-11 至 2026-12-29 |
+| 仓库 | https://github.com/yelin-05/javaee-cd-2026-24110741089-wangwenran |
+| 记录日期 | 2026-11 至 2026-12-30 |
 | 所用工具 | VS Code 内的 AI 编程助手（Cline；模型以各次会话实际配置为准） |
 
 > 本日志按课程对 AI 使用的要求如实记录：**时间、分级、目的、提示要点、产出摘要、采纳与修改情况**。
@@ -167,7 +167,18 @@
 | 单元测试 | `.\mvnw.cmd test` | Tests run: 11, Failures: 0, Errors: 0 |
 | 打包 | `.\mvnw.cmd clean package` | 生成 `target/moshi.war` |
 | 安全自查 | `pwsh -NoProfile -File deploy/security-check.ps1` | 18 项全 PASS，退出码 0（输出见 `docs/测试/安全自查扫描输出.txt`） |
-| 仓库地址 | `git remote -v` | `kcsj` 指向课程设计仓库 `javaee-cd-2026-24110741089-wangwenran-kcsj`（`origin` 为原选题仓库） |
+| 仓库地址 | `git remote -v` | `kcsj` 指向课程设计仓库 `javaee-cd-2026-24110741089-wangwenran`；`origin` 指向原选题仓库 `javaee-cd-2026-24110741089-wangwenran-topic`（2026-12-30 更名，见第 18 节） |
 | 密钥未入库 | 检索 `MOSHI_DB_PASSWORD`、`MOSHI_LLM_API_KEY` 的赋值来源 | 只来自环境变量 / JVM 系统属性，源码无默认口令 |
 | 文档与实现一致 | 对照 `需求文档.md` 第 5、8 节与 `src/main/java/.../web/servlet`、`WEB-INF/views` | 路由、方法、权限一致 |
 | 截图证据 | `docs/screenshots/`、`docs/runtime-jdk11-build.txt` | 文件存在且内容与报告结论一致 |
+
+## 18. GitHub 仓库更名：课程设计仓库改用规范名称（L1 自由使用 + L2 须声明）
+
+- 时间：2026-12-30
+- 工具：Cline（VS Code 内的 AI 编程助手）
+- 分级：L1 自由使用（本地 `remote` 地址与文档地址替换）+ L2 须声明（GitHub 仓库改名，影响提交地址与评测入口）
+- 目的：课程设计仓库改用课程规范名 `javaee-cd-2026-24110741089-wangwenran`；该名称当时被原选题仓库占用，需先把原选题仓库改名让位
+- 提示要点：改名必须先在 GitHub 上调整远端、再同步本地 `remote` 与仓库内文档；名称冲突时先迁走旧仓库再改目标仓库；改完用 `git remote -v`、`git ls-remote` 核对远端指向，不能只改文档
+- 产出摘要：原选题仓库 `javaee-cd-2026-24110741089-wangwenran` 改名为 `javaee-cd-2026-24110741089-wangwenran-topic`；课程设计仓库 `javaee-cd-2026-24110741089-wangwenran-kcsj` 改名为 `javaee-cd-2026-24110741089-wangwenran`；本地 `kcsj` 远端指向新名，`origin` 远端指向 `-topic`
+- 采纳与修改情况：本人在 2026-12-30 提出「把课程设计仓库改为 `javaee-cd-2026-24110741089-wangwenran`，占用该名称的原选题仓库改名让位」；`-topic` 让位名称由 AI 建议（如需更换可再改名并同步本节与文档）。AI 用本机 Git Credential Manager 中的凭据调用 GitHub API（`PATCH /repos/{owner}/{repo}`），按「先原选题仓库、后课程设计仓库」顺序完成两次改名，均返回 HTTP 200，无重名冲突；随后在本地执行 `git remote set-url`，并修改 `README.md` 第 11、12 行、`docs/需求/需求规格说明书.md` 第 8 行与 §12.2 变更记录、`docs/设计/架构设计说明书.md` 第 7 行、本文件开头与 §17 复核表中的仓库地址。代码、`pom.xml`、`.github/workflows/ci.yml`、`Dockerfile`、`docker-compose.yml` 未引用仓库名，未改动；Git 提交历史未重写，`-kcsj` 后缀只留在历史记录与旧提交信息中
+- 验证：`git remote -v` 输出 `kcsj` → `https://github.com/yelin-05/javaee-cd-2026-24110741089-wangwenran.git`、`origin` → `https://github.com/yelin-05/javaee-cd-2026-24110741089-wangwenran-topic.git`；`git ls-remote --heads kcsj` 与 `git ls-remote --heads origin` 均返回 `e8c2e4c`（与本地 `master` 一致）；`git push kcsj master` 在本次提交后复核通过
