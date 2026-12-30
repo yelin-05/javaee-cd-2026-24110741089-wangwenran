@@ -21,6 +21,15 @@ JavaEE 课程设计（期末大作业）主工程，仓库按 Maven 标准布局
 
 点击图片可查看原始尺寸。`docs/screenshots/` 目录下共 17 张 PNG 截图（`01-home.png` ~ `17-hello.png`，上一段引用的是其中 4 张），以及纯文本证据（`home.html`、`home-headers.txt`、`session-rotation.txt`、`jdk11-home.html`、`jdk11-home-headers.txt`、`jdk11-health.txt`、`jdk11-tomcat-version.txt`）——`.html` / `.txt` 是接口响应抓取记录，不是图片。更多答题、任务、素材上传、大模型 Mock 演示和管理员后台截图见 [`docs/screenshots/`](docs/screenshots/)。
 
+截图有效性复核（可自行复现，结果见 [docs/screenshots/README.md](docs/screenshots/README.md)）：
+
+```powershell
+Get-ChildItem docs/screenshots/*.png |
+    ForEach-Object { '{0} {1} {2}' -f $_.Name, $_.Length, [System.BitConverter]::ToString((Get-Content -LiteralPath $_.FullName -AsByteStream -TotalCount 8)) }
+```
+
+当前结果：17 个 PNG 文件，文件头均为 PNG 魔数 `89-50-4E-47-0D-0A-1A-0A`，单文件 23,306 ~ 145,838 字节（`13-csrf-403.png` 最小、`07-task-claimed.png` 最大）——README 引用的 4 张（`01-home.png`、`03-quiz-picker.png`、`08-rank.png`、`09-profile.png`）与管理员后台截图 `14-admin.png` 都在其中，不是文本文件。
+
 ## 功能
 
 - 五分区题库、三档难度、服务端判分、单题限时与速度奖励
@@ -31,7 +40,7 @@ JavaEE 课程设计（期末大作业）主工程，仓库按 Maven 标准布局
 - 图片内容校验、UUID 落盘、上传者记录、数据库登记后方可下载
 - Mock / OpenAI 兼容真实大模型双通道（默认 Mock，无需密钥即可演示）
 - JSP + JSTL + EL，无脚本代码；Servlet → Service → DAO 分层
-- `/hello` 课程基础 Servlet 示例与 `/health` 应用 / 数据库健康检查
+- `/hello` 课程基础 Servlet 示例与 `/health` 应用 / 数据库健康检查（连库 + 6 张核心业务表可读性探测）
 
 ## 环境要求
 
@@ -126,7 +135,7 @@ java -version
 │  ├─ 需求/                需求规格说明书
 │  ├─ 设计/                架构设计说明书、数据库设计说明书、接口清单、部署说明
 │  ├─ 测试/                测试用例集、测试报告、缺陷登记与回归记录、安全自查表与扫描输出
-│  └─ screenshots/         真实运行截图与响应记录（17 张截图 + 文本证据）
+│  └─ screenshots/         真实运行截图与响应记录（17 张 PNG + 7 个文本证据，清单见该目录 README.md）
 ├─ deploy/                 本地部署与验证脚本、源码安全自查脚本（security-check.ps1）
 ├─ .github/workflows/      GitHub Actions（构建 + 测试 + WAR 归档）
 ├─ Dockerfile
@@ -142,14 +151,15 @@ java -version
 | 文档 | 内容 |
 | --- | --- |
 | [需求规格说明书](docs/需求/需求规格说明书.md) | 项目背景、干系人、功能需求 FR-01 ~ FR-19（§5.2.1 ~ §5.8.5 逐条编号）、业务规则 R1 ~ R6、数据与接口需求、非功能需求、验收证据与未验证边界 |
-| [架构设计说明书](docs/设计/架构设计说明书.md) | 技术基线、分层与包结构、模块划分、过滤器链、关键流程时序、架构决策 ADR-01 ~ ADR-08、设计边界 |
+| [架构设计说明书](docs/设计/架构设计说明书.md) | 技术基线、分层与包结构、模块划分、过滤器链（编码 → 安全响应头 → CSRF → 会话校验 → 认证 → 授权）、关键流程时序、架构决策 ADR-01 ~ ADR-09、设计边界 |
 | [数据库设计说明书](docs/设计/数据库设计说明书.md) | E-R 关系、外键与级联策略（§2.1）、6 张表字段明细、索引与唯一约束、种子数据、事务与并发策略 |
 | [接口清单](docs/设计/接口清单.md) | 通用约定、状态码、按功能模块分组的 7 组路由总表（需求编号对应需求文档 §5.x.y）、跨模块需求、过滤器拦截矩阵、13 组接口明细 |
 | [部署说明](docs/设计/部署说明.md) | 环境要求、数据库初始化、构建与部署步骤、验证清单、Docker 说明、常见问题 |
-| [测试用例集](docs/测试/测试用例集.md) | 11 条自动化用例（含 3 条安全配置回归）+ 21 条页面 / 部署验收用例、需求追溯矩阵 |
+| [测试用例集](docs/测试/测试用例集.md) | 13 条自动化用例（含 3 条安全配置回归 + 2 条 `/health` 核心业务表探测）+ 21 条页面 / 部署验收用例、需求追溯矩阵 |
 | [测试报告](docs/测试/测试报告.md) | 测试环境、执行结果、通过率统计、未覆盖项、结论与复现步骤 |
 | [缺陷登记与回归记录](docs/测试/缺陷登记与回归记录.md) | 15 条真实缺陷的现象、复现、根因、修复与回归证据 |
-| [安全自查表](docs/测试/安全自查表.md) | SEC-01 ~ SEC-40 安全与数据合规自查项（SQL 注入、越权、敏感信息、会话、上传、日志、依赖）、2026-12-29 的 4 项整改与未验证边界 |
+| [安全自查表](docs/测试/安全自查表.md) | SEC-01 ~ SEC-40 安全与数据合规自查项（SQL 注入、越权、敏感信息、会话、上传、日志、依赖）、2026-12-29 与 2026-12-30 的 6 项整改与未验证边界 |
+| [docs/screenshots/README.md](docs/screenshots/README.md) | 截图与文本证据清单：17 张 PNG（文件名、字节数、内容、对应用例）+ 7 个响应记录，含截图有效性校验命令与结果 |
 | [AI_LOG.md](AI_LOG.md) | AI 辅助开发过程记录（时间、分级、提示要点、产出、人工修改与验证） |
 
 ## 数据库
@@ -167,8 +177,15 @@ java -version
 - 使用过程、每次提示要点、AI 产出与人工改动、验证结论：见 [`AI_LOG.md`](AI_LOG.md)
 - AI 初稿引入并已修复的问题（Spring Boot 偏离基线、默认口令、会话固定、上传校验、任务并发重复发奖等）见 [缺陷登记与回归记录](docs/测试/缺陷登记与回归记录.md)
 
+## 提交信息规范
+
+- 格式：`类型(范围): 描述`，中文主句写清「改了什么」，例如 `fix(quiz): 修正多选题判分逻辑`、`docs(设计): 接口清单路由总表按功能模块分组`。
+- 类型：`feat` / `fix` / `refactor` / `test` / `docs` / `chore`；范围用模块或文档名（`web`、`health`、`dao`、`需求`、`设计`、`AI_LOG` 等）。
+- 避免「修复小问题」「fix bug」「update」这类无法回溯的描述；一条提交只做一件事，改代码与改文档按逻辑拆开。
+- 历史例外：2026-10 ~ 2026-11 的 4 条早期提交（`Over`、`fixed`×2、`Commit to master`）**不改写**（重写已发布历史会改变提交哈希与远端记录）；自 2026-12-28 起的提交均遵循上述格式，可用 `git log --oneline` 复核。
+
 ## 验证状态与已知边界
 
-已验证：`.\mvnw.cmd clean package` 通过（11/11 测试）；`deploy/security-check.ps1` 源码安全扫描 18 项全部 PASS（输出归档在 `docs/测试/安全自查扫描输出.txt`）。JDK 11 + Tomcat 9 + MySQL 真实启动后首页 / 健康检查 / 答题 / 任务 / 素材 / 排行榜 / 管理员后台均正常（证据见 [`docs/screenshots/`](docs/screenshots/)）。
+已验证：`.\mvnw.cmd clean package` 通过（13/13 测试）；`deploy/security-check.ps1` 源码安全扫描 18 项全部 PASS（输出归档在 `docs/测试/安全自查扫描输出.txt`）。JDK 11 + Tomcat 9 + MySQL 真实启动后首页 / 健康检查 / 答题 / 任务 / 素材 / 排行榜 / 管理员后台均正常（证据见 [`docs/screenshots/`](docs/screenshots/)）。
 
 未验证（不作已通过声明）：真实大模型 API 调用、Docker 镜像构建与容器实跑、公网部署、并发压测、数据库断开时 `/health` 返回 503、管理员写操作（后台当前只读）。
