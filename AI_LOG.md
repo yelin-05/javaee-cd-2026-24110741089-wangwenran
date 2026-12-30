@@ -182,3 +182,25 @@
 - 产出摘要：原选题仓库 `javaee-cd-2026-24110741089-wangwenran` 改名为 `javaee-cd-2026-24110741089-wangwenran-topic`；课程设计仓库 `javaee-cd-2026-24110741089-wangwenran-kcsj` 改名为 `javaee-cd-2026-24110741089-wangwenran`；本地 `kcsj` 远端指向新名，`origin` 远端指向 `-topic`
 - 采纳与修改情况：本人在 2026-12-30 提出「把课程设计仓库改为 `javaee-cd-2026-24110741089-wangwenran`，占用该名称的原选题仓库改名让位」；`-topic` 让位名称由 AI 建议（如需更换可再改名并同步本节与文档）。AI 用本机 Git Credential Manager 中的凭据调用 GitHub API（`PATCH /repos/{owner}/{repo}`），按「先原选题仓库、后课程设计仓库」顺序完成两次改名，均返回 HTTP 200，无重名冲突；随后在本地执行 `git remote set-url`，并修改 `README.md` 第 11、12 行、`docs/需求/需求规格说明书.md` 第 8 行与 §12.2 变更记录、`docs/设计/架构设计说明书.md` 第 7 行、本文件开头与 §17 复核表中的仓库地址。代码、`pom.xml`、`.github/workflows/ci.yml`、`Dockerfile`、`docker-compose.yml` 未引用仓库名，未改动；Git 提交历史未重写，`-kcsj` 后缀只留在历史记录与旧提交信息中
 - 验证：`git remote -v` 输出 `kcsj` → `https://github.com/yelin-05/javaee-cd-2026-24110741089-wangwenran.git`、`origin` → `https://github.com/yelin-05/javaee-cd-2026-24110741089-wangwenran-topic.git`；`git ls-remote --heads kcsj` 与 `git ls-remote --heads origin` 均返回 `e8c2e4c`（与本地 `master` 一致）；`git push kcsj master` 在本次提交后复核通过
+
+## 19. 首轮反馈整改：需求编号、外键级联与路由分组（L1 自由使用 + L2 须声明）
+
+- 时间：2026-12-30
+- 工具：Cline（VS Code 内的 AI 编程助手）
+- 分级：L1 自由使用（文档结构、编号、目录说明）+ L2 须声明（对外键/级联结论、需求编号对应关系的定性）
+- 目的：处理首轮评阅的 7 条意见，逐条回仓库核实后整改；核实为「当前版本已无该问题」的也写明依据，不凭反馈直接改
+- 提示要点：先逐条回查仓库事实（`git log`、文件内容、`db/schema-mysql.sql`、`docs/screenshots/`）再决定改或说明；文档编号必须双向可查；不改写已推送的提交历史
+- 产出摘要与逐条处理：
+
+| # | 反馈 | 核实结果 | 处理 |
+| --- | --- | --- | --- |
+| 1 | 需求文档功能点未显式编号，与接口清单「需求编号」列对不上 | 需求文档只有 `FR-xx` 编号、没有小节号；接口清单引用的是不带章节的 `FR-xx` | 需求文档 §5.2 ~ §5.8 的 19 个功能点改为 `#### 5.2.1 FR-01 用户注册` 形式的显式编号，§5.1 功能清单新增「章节」列；接口清单 §2 每张表的「需求编号」列改为 `FR-xx（§5.y.z）`；需求文档 §8 注明需求编号出处 |
+| 2 | 架构设计说明书第 3 节末尾出现未闭合代码块 | 现文件 6 对代码块（33/55、124/140、144/161、167/180、186/201、224/232）全部闭合，第 3 节分层图完整 | 无需修改（反馈对应更早版本）；本轮未改该文件 |
+| 3 | `schema-mysql.sql` 定外键但文档未写级联规则 | 脚本中**没有** `FOREIGN KEY` / `REFERENCES`（检索无命中），只有普通 `KEY` 索引，「不使用物理外键」原本只在 §2 说明段一句带过 | [数据库设计说明书](docs/设计/数据库设计说明书.md) 新增 §2.1「外键与级联策略」：逐条列出 4 个逻辑关系的物理外键=无、`ON DELETE`/`ON UPDATE`=不适用（不级联）、业务层保障方式、复核命令与将来启用外键的建议规则；`db/schema-mysql.sql` 头部注释同步说明；README「数据库」段补一条 |
+| 4 | README 预览引用 `01-home.png`，但 `docs/screenshots/` 里像是 `home.html` 等文本 | 目录内 17 张 PNG（`01-home.png` ~ `17-hello.png`）与 7 个文本证据并存，README 引用的 PNG 均存在 | README「项目预览」补一句清单：17 张 PNG + 7 个 `.html`/`.txt` 响应抓取记录（后者不是图片），消除歧义 |
+| 5 | `AI_LOG.md` 第 2 节最后一句被截断 | 第 2 节结尾完整（`……验证：MySQL 连接成功、首页 HTTP 200、H2 8 项测试通过（2026-11-24，docs/runtime-jdk11-build.txt）。`） | 无需修改（反馈对应更早版本） |
+| 6 | 提交信息有 `fix bug` 之类简写 | 历史中不规范的有 4 条：`Over`、`fixed`×2、`Commit to master`，均为 2026-10 ~ 2026-11 的早期提交；自 2026-12-28 起 15 条均为 `类型(范围): 描述` | **不改写已推送的历史**（会改变已有提交哈希与远端记录）；后续提交继续按 `类型(范围): 描述` 并写清中文主句，如本轮 5 条 |
+| 7 | 接口清单路由总表建议按功能模块分组 | 原为一张 21 行的总表，未分组 | 拆为 §2.1 认证与个人中心、§2.2 首页与答题、§2.3 排行榜、§2.4 任务中心、§2.5 素材库、§2.6 大模型出题、§2.7 管理后台与课程基础接口，新增 §2.8 跨模块需求（FR-03 / FR-18 / FR-19，不占独立路由）；过滤器拦截矩阵改为 §2.9；分组顺序与 §3 接口明细 3.1 ~ 3.13 一致 |
+
+- 采纳与修改情况：AI 对照反馈逐条核实并落地文档改动；第 2、5 条核实为当前版本已无问题、第 6 条确认不改写历史，均写明依据；功能代码、`pom.xml`、`web.xml` 与测试本轮未改动（`db/schema-mysql.sql` 只改注释）
+- 验证：Temurin JDK 11.0.33 执行 `.\mvnw.cmd test` 输出 `Tests run: 11, Failures: 0, Errors: 0, Skipped: 0`、`BUILD SUCCESS`；`pwsh -NoProfile -File deploy/security-check.ps1` 18 项全 PASS；`Select-String -Path db/schema-mysql.sql -Pattern 'FOREIGN KEY|REFERENCES'` 无命中；`src/main/java` 52 个文件检索 `DELETE FROM` 无命中
