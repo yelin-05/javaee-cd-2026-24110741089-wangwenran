@@ -19,7 +19,7 @@ JavaEE 课程设计（期末大作业）主工程，仓库按 Maven 标准布局
 | **个人中心：资料、答题统计与最近成绩** | **排行榜：总榜与分区榜** |
 | [![魔识个人中心](docs/screenshots/09-profile.png)](docs/screenshots/09-profile.png) | [![魔识排行榜](docs/screenshots/08-rank.png)](docs/screenshots/08-rank.png) |
 
-点击图片可查看原始尺寸。更多答题、任务、素材上传、大模型 Mock 演示和管理员后台截图见 [`docs/screenshots/`](docs/screenshots/)。
+点击图片可查看原始尺寸。`docs/screenshots/` 目录下共 17 张 PNG 截图（`01-home.png` ~ `17-hello.png`，上一段引用的是其中 4 张），以及纯文本证据（`home.html`、`home-headers.txt`、`session-rotation.txt`、`jdk11-home.html`、`jdk11-home-headers.txt`、`jdk11-health.txt`、`jdk11-tomcat-version.txt`）——`.html` / `.txt` 是接口响应抓取记录，不是图片。更多答题、任务、素材上传、大模型 Mock 演示和管理员后台截图见 [`docs/screenshots/`](docs/screenshots/)。
 
 ## 功能
 
@@ -141,10 +141,10 @@ java -version
 
 | 文档 | 内容 |
 | --- | --- |
-| [需求规格说明书](docs/需求/需求规格说明书.md) | 项目背景、干系人、功能需求 FR-01 ~ FR-19、业务规则 R1 ~ R6、数据与接口需求、非功能需求、验收证据与未验证边界 |
+| [需求规格说明书](docs/需求/需求规格说明书.md) | 项目背景、干系人、功能需求 FR-01 ~ FR-19（§5.2.1 ~ §5.8.5 逐条编号）、业务规则 R1 ~ R6、数据与接口需求、非功能需求、验收证据与未验证边界 |
 | [架构设计说明书](docs/设计/架构设计说明书.md) | 技术基线、分层与包结构、模块划分、过滤器链、关键流程时序、架构决策 ADR-01 ~ ADR-08、设计边界 |
-| [数据库设计说明书](docs/设计/数据库设计说明书.md) | E-R 关系、6 张表字段明细、索引与唯一约束、种子数据、事务与并发策略 |
-| [接口清单](docs/设计/接口清单.md) | 通用约定、状态码、路由总表、过滤器拦截矩阵、13 组接口明细 |
+| [数据库设计说明书](docs/设计/数据库设计说明书.md) | E-R 关系、外键与级联策略（§2.1）、6 张表字段明细、索引与唯一约束、种子数据、事务与并发策略 |
+| [接口清单](docs/设计/接口清单.md) | 通用约定、状态码、按功能模块分组的 7 组路由总表（需求编号对应需求文档 §5.x.y）、跨模块需求、过滤器拦截矩阵、13 组接口明细 |
 | [部署说明](docs/设计/部署说明.md) | 环境要求、数据库初始化、构建与部署步骤、验证清单、Docker 说明、常见问题 |
 | [测试用例集](docs/测试/测试用例集.md) | 11 条自动化用例（含 3 条安全配置回归）+ 21 条页面 / 部署验收用例、需求追溯矩阵 |
 | [测试报告](docs/测试/测试报告.md) | 测试环境、执行结果、通过率统计、未覆盖项、结论与复现步骤 |
@@ -158,6 +158,7 @@ java -version
 - 演示账号：`db/data-demo-mysql.sql`
 - 种子数据：`db/questions.json`（80 题）+ `db/questions-<分区>-<难度>.json`（10 组各 20 题）共 280 题，`db/tasks.json` 5 条任务
 - 测试用表结构：`src/test/resources/schema-h2.sql`（H2 内存库）
+- 外键策略：`db/schema-mysql.sql` 不定义物理外键（无 `ON DELETE` / `ON UPDATE` 级联），关联列只建索引，一致性由 Service 层与 `status` 软标记保证，详见 [数据库设计说明书](docs/设计/数据库设计说明书.md) §2.1
 
 ## AI 工具使用声明
 
