@@ -89,12 +89,12 @@ class WebXmlConfigTest {
         assertEquals(List.of(
                         "encodingFilter",
                         "securityHeadersFilter",
-                        "sessionValidationFilter",
                         "csrfFilter",
+                        "sessionValidationFilter",
                         "authFilter",
                         "adminFilter"),
                 declaredFilterNames(),
-                "过滤器顺序必须是：编码 → 安全响应头 → 会话校验 → CSRF → 认证 → 授权");
+                "过滤器顺序必须是：编码 → 安全响应头 → CSRF → 会话校验 → 认证 → 授权（ADR-09）");
 
         assertEquals(List.of(
                         "/login", "/register", "/logout", "/quiz", "/tasks", "/assets", "/llm"),

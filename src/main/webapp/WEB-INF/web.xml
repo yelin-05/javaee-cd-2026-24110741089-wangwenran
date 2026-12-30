@@ -7,6 +7,16 @@
 
     <display-name>魔识 · JavaEE 8</display-name>
 
+    <!--
+      过滤器顺序 = 安全模型的一部分（「顺序即安全」），改顺序前先看 docs/设计/架构设计说明书.md §5 与 ADR-09：
+      1. EncodingFilter 必须最前：否则后续按参数读取的过滤器（CSRF 的 _csrf、表单中文字段）会被容器默认编码解码出错；
+      2. SecurityHeadersFilter 紧随其后：尽早写入 CSP / X-Frame-Options / nosniff 等安全响应头，出错响应也带得上；
+      3. CsrfFilter 放在会话校验与授权之前：只比对会话 Token、不查库，可在副作用发生前直接拒绝伪造的写请求，
+         被拒请求也不会触发 SessionValidationFilter 的数据库查询；
+      4. SessionValidationFilter：按会话 userId 重查 t_user，账号被删除/禁用时清理会话身份与答题状态；
+      5. AuthFilter → AdminFilter：最后做登录态与管理员角色判定。
+      调整顺序必须同步 WebXmlConfigTest.declaresFilterChainInRequiredOrder（TC-31）。
+    -->
     <filter>
         <filter-name>encodingFilter</filter-name>
         <filter-class>com.example.moshi.web.filter.EncodingFilter</filter-class>
@@ -16,12 +26,12 @@
         <filter-class>com.example.moshi.web.filter.SecurityHeadersFilter</filter-class>
     </filter>
     <filter>
-        <filter-name>sessionValidationFilter</filter-name>
-        <filter-class>com.example.moshi.web.filter.SessionValidationFilter</filter-class>
-    </filter>
-    <filter>
         <filter-name>csrfFilter</filter-name>
         <filter-class>com.example.moshi.web.filter.CsrfFilter</filter-class>
+    </filter>
+    <filter>
+        <filter-name>sessionValidationFilter</filter-name>
+        <filter-class>com.example.moshi.web.filter.SessionValidationFilter</filter-class>
     </filter>
     <filter>
         <filter-name>authFilter</filter-name>
@@ -41,10 +51,6 @@
         <url-pattern>/*</url-pattern>
     </filter-mapping>
     <filter-mapping>
-        <filter-name>sessionValidationFilter</filter-name>
-        <url-pattern>/*</url-pattern>
-    </filter-mapping>
-    <filter-mapping>
         <filter-name>csrfFilter</filter-name>
         <url-pattern>/login</url-pattern>
         <url-pattern>/register</url-pattern>
@@ -53,6 +59,10 @@
         <url-pattern>/tasks</url-pattern>
         <url-pattern>/assets</url-pattern>
         <url-pattern>/llm</url-pattern>
+    </filter-mapping>
+    <filter-mapping>
+        <filter-name>sessionValidationFilter</filter-name>
+        <url-pattern>/*</url-pattern>
     </filter-mapping>
     <filter-mapping>
         <filter-name>authFilter</filter-name>
