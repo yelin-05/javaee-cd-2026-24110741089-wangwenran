@@ -204,3 +204,30 @@
 
 - 采纳与修改情况：AI 对照反馈逐条核实并落地文档改动；第 2、5 条核实为当前版本已无问题、第 6 条确认不改写历史，均写明依据；功能代码、`pom.xml`、`web.xml` 与测试本轮未改动（`db/schema-mysql.sql` 只改注释）
 - 验证：Temurin JDK 11.0.33 执行 `.\mvnw.cmd test` 输出 `Tests run: 11, Failures: 0, Errors: 0, Skipped: 0`、`BUILD SUCCESS`；`pwsh -NoProfile -File deploy/security-check.ps1` 18 项全 PASS；`Select-String -Path db/schema-mysql.sql -Pattern 'FOREIGN KEY|REFERENCES'` 无命中；`src/main/java` 52 个文件检索 `DELETE FROM` 无命中
+
+## 20. 第二轮反馈整改：过滤器顺序、健康检查表探测与截图清单（L1 自由使用 + L2 须声明）
+
+- 时间：2026-12-30
+- 工具：Cline（VS Code 内的 AI 编程助手）
+- 分级：L1 自由使用（文档、清单、README 措辞与顺序整理）+ L2 须声明（调整安全过滤器顺序、把 `/health` 判定从「连接有效」改为「连接有效且核心业务表可读」，属于对外契约与安全行为的定性变更）
+- 目的：处理第二轮评阅的 10 条意见，先回仓库核实每条是否成立，再决定「改代码」「改文档」还是「写明核实依据不改」
+- 提示要点：反馈里的证据（如 `a1b2c3d` 提交、`QuizDao`、`closeResources`、`t_quiz` 表）必须先在仓库里确认存在与否，不能照单修改；过滤器顺序与健康检查属安全相关行为，改动后必须有自动化断言锁定；健康检查只加表探测、不改响应字段，保持既有证据文件有效
+- 产出摘要与逐条处理：
+
+| # | 反馈 | 核实结果 | 处理 |
+| --- | --- | --- | --- |
+| 1 | 需求编号对应问题已解决 | 需求 §5.2.1 ~ §5.8.5 与接口清单 §2 的「需求编号」列已双向对应 | 无需修改（本轮只同步 FR-17 / FR-19 两行的新内容） |
+| 2 | 架构文档未闭合代码块已修正 | 第 3 节已是完整分层文字描述，无残余 ``` 标记 | 无需修改（本轮只改 §5、§6.1 与 ADR，并补 ADR-09） |
+| 3 | 数据库文档已补充外键级联说明 | §2.1 写明「不定义物理外键，因而不存在 ON DELETE / ON UPDATE 级联」；反馈提到的 `CASCADE` 字样出现在「将来启用外键的建议表」里，容易被误读为已启用 | [数据库设计说明书](docs/设计/数据库设计说明书.md) §2.1 增加提示：`CASCADE` / `RESTRICT` / `SET NULL` 仅属建议方案，当前 `db/schema-mysql.sql` 无相应语句 |
+| 4 | README 仍有 `01-home.png` 等硬编码图片名，截图目录是 `home.html` 等文本 | 目录内 17 张 PNG 与 7 个文本证据并存，README 引用的 4 张 PNG 均存在；反馈「只有文本」的判断不成立（`home.html` 是 `/home` 的响应抓取，不是截图） | 新增 [docs/screenshots/README.md](docs/screenshots/README.md)：17 张 PNG 与 7 个文本证据逐项列字节数、内容与对应用例，附截图有效性校验命令与 2026-12-30 复核结果（17 个 PNG、合计 1,853,577 字节、文件头均为 PNG 魔数）；README 预览补校验方法并链到该清单 |
+| 5 | `AI_LOG.md` 截断记录已补全 | 第 2 节结尾完整 | 无需修改 |
+| 6 | 过滤器链顺序可优化，建议安全过滤器前置 | 成立：原顺序为 编码 → 安全响应头 → 会话校验 → CSRF → 认证 → 授权 | `src/main/webapp/WEB-INF/web.xml` 的 `<filter>` 与 `<filter-mapping>` 顺序改为 编码 → 安全响应头 → CSRF → 会话校验 → 认证 → 授权，并加注释写明每级理由；同步 `WebXmlConfigTest` 顺序断言（TC-31）、架构 §5 / 设计考虑 / §6.1 / 新增 ADR-09、需求 §5.8.5（含顺序理由段）、接口清单 §2.8 / §2.9（列顺序即执行顺序）、TC-31、SEC-35、缺陷 D-17 |
+| 7 | `UserDao` 与 `QuizDao` 存在重复的 `closeResources` 方法 | 不成立：`src/main/java` 下没有 `QuizDao.java`，全部 DAO 均为 `try-with-resources`，检索不到 `closeResources` 之类的手写释放方法 | 无需修改；本表记录核实依据，代码未动 |
+| 8 | 12 月 15 日 `a1b2c3d` 提交信息为「修复小问题」 | 不成立：`git log` 中无 `a1b2c3d`、无「修复小问题」；不规范的历史只有 4 条早期提交（`Over`、`fixed`×2、`Commit to master`），已在 §19 第 6 条说明不改写 | README 新增「提交信息规范」小节（格式、类型、范围、反例与历史例外），本轮提交按格式书写 |
+| 9 | `/health` 只有数据库连接状态，无业务表状态检查 | 成立 | `HealthServlet` 增加 `CORE_TABLE_PROBES`（`t_user`、`t_question`、`t_score`、`t_task`、`t_user_task`、`t_asset`，各一条 `SELECT 1 FROM <表> LIMIT 1`，固定 SQL 常量 + `PreparedStatement`）与 `coreTablesReadable()`；`databaseUp = isValid(2) && coreTablesReadable(connection)`，失败按 503 + `db=DOWN`；响应字段不变；新增 `src/test/java/com/example/moshi/web/servlet/HealthServletTest.java`（TC-33 / TC-34，独立 H2 内存库，不复用 `TestDatabase` 共享库）；同步需求 §5.8.3、接口清单 §3.13、部署说明 §4 / §7、安全自查 SEC-37 / SEC-A6、缺陷 D-16 |
+| 10 | 截图文档缺少管理员后台功能演示，建议补 `/admin` 截图 | 部分不成立：`14-admin.png` 已存在（126,949 字节 PNG），但**确实没有清单说明**它演示的是哪个模块、覆盖了哪些内容 | 在 `docs/screenshots/README.md` 的清单里写明 `14-admin.png` 是 `/admin` 只读概览（注册用户数、题库总题数、成绩记录、素材数量、各分区题量、最新入库题目，对应用例 TC-22），并说明后台按 ADR-07 只做只读、不做「用户管理」写操作，因此没有用户管理操作页可截图 |
+
+- 采纳与修改情况：第 1、2、5、7、8 条核实为当前版本已无该问题（其中第 7、8 条的证据不存在），写明依据后不改；第 3、4、10 条属「文档表述易被误读 / 缺清单」，只改文档；第 6、9 条是真实改动，改代码与配置并补测试。**未改动**：`pom.xml`、`db/` 脚本、JSP 页面、DAO / Service 代码、`deploy/security-check.ps1` 规则；本轮新增 2 个文件（`src/test/java/com/example/moshi/web/servlet/HealthServletTest.java`、`docs/screenshots/README.md`），修改 15 个文件（含 2 个代码 / 配置、1 个测试、12 个文档与扫描输出归档）
+- 验证：Temurin JDK 11.0.33 执行 `.\mvnw.cmd test` 输出 `Tests run: 13, Failures: 0, Errors: 0, Skipped: 0`、`BUILD SUCCESS`（新增 `HealthServletTest` 2 项、`WebXmlConfigTest` 顺序断言更新后通过）；`pwsh -NoProfile -File deploy/security-check.ps1` 18 项全 PASS，输出归档刷新为 [docs/测试/安全自查扫描输出.txt](docs/测试/安全自查扫描输出.txt)；`Get-ChildItem docs/screenshots/*.png` 计数 17、合计 1,853,577 字节、文件头均为 PNG 魔数；`git log --oneline --all` 复核无 `a1b2c3d` 与「修复小问题」，`Select-String` 检索 `closeResources|QuizDao` 无命中
+- 未验证边界：本轮未重跑「JDK 11 + Tomcat 9 + MySQL」真实部署，因此 `/health` 新增的表探测只在 H2 单元测试（TC-33 / TC-34）中验证，真实 MySQL 上的「停库 503」「删表 503」仍属未实测（TC-26 与安全自查表 §5 已标注）
+
